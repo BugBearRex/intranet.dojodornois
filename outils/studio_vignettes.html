@@ -3,19 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Studio Créateur de Vignettes & Étiquettes — Dojo Dornois</title>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <title>Studio Étiquettes Avery J8159 — Dojo Dornois</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700&family=Roboto:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
     <style>
         :root {
             --rouge: #C41E3A;
             --rouge-hover: #A3182E;
-            --rouge-clair: #FFEBEF;
-            --noir-doux: #1A1A1A;
-            --fond-sombre: #1E1E24;
-            --blanc: #FFFFFF;
+            --rouge-soft: rgba(196, 30, 58, 0.14);
+
+            --bg-app: #0F1117;
+            --bg-panel: #161922;
+            --bg-card: #1D212D;
+            --bg-input: #12151E;
+            --border-subtle: #282D3E;
+            --border-focus: #C41E3A;
+
+            --text-main: #F1F5F9;
+            --text-muted: #94A3B8;
+            --text-dim: #64748B;
+
             --sidebar-width: 280px;
-            --topbar-height: 64px;
+            --topbar-height: 60px;
+
+            /* Calibrage imprimante Avery J8159 */
+            --calib-top: 13mm;
+            --calib-left: 7.2mm;
+            --safe-v: 4.5mm;
+            --safe-h: 5mm;
+            --preview-zoom: 0.88;
         }
 
         *, *::before, *::after { box-sizing: border-box; }
@@ -26,21 +41,29 @@
         }
 
         body {
-            font-family: 'Roboto', sans-serif;
-            background-color: var(--fond-sombre);
-            margin: 0; padding: 0;
-            color: var(--blanc);
+            font-family: 'Inter', 'Roboto', sans-serif;
+            background-color: var(--bg-app);
+            margin: 0;
+            padding: 0;
+            color: var(--text-main);
             display: flex;
             height: 100vh;
             overflow: hidden;
             font-size: 13px;
         }
 
+        /* Scrollbars discrètes */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #2D3345; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3E465E; }
+
+        /* SIDEBAR OFFICIELLE INTRANET */
         .sidebar {
             width: var(--sidebar-width);
             min-width: var(--sidebar-width);
-            background: var(--noir-doux);
-            color: var(--blanc);
+            background: #1A1A1A;
+            color: #FFFFFF;
             display: flex;
             flex-direction: column;
             height: 100%;
@@ -57,245 +80,594 @@
             min-width: 0;
         }
 
+        /* TOPBAR */
         .topbar {
             height: var(--topbar-height);
-            background: #151518;
-            border-bottom: 2px solid #2B2B36;
+            background: var(--bg-panel);
+            border-bottom: 1px solid var(--border-subtle);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 24px;
+            padding: 0 22px;
             flex-shrink: 0;
-        }
-        .topbar-title {
-            font-family: 'Fredoka', sans-serif;
-            font-size: 1.25rem;
-            color: var(--rouge);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .tabs-nav {
-            display: flex;
-            gap: 8px;
-        }
-        .tab-btn {
-            background: #252530;
-            border: 1px solid #3A3A4A;
-            color: #C2C2D0;
-            padding: 9px 18px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-family: 'Fredoka', sans-serif;
-            font-size: 0.95rem;
-            transition: all 0.2s ease;
-        }
-        .tab-btn:hover { background: #323242; color: #FFF; }
-        .tab-btn.active {
-            background: var(--rouge);
-            border-color: var(--rouge);
-            color: #FFF;
+            gap: 16px;
         }
 
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-pill {
+            background: var(--rouge);
+            color: #FFF;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 4px 9px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .topbar-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .topbar-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            padding: 3px 9px;
+            border-radius: 20px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sheet-counter-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        .sheet-counter-badge .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10B981;
+        }
+
+        /* WORKSPACE */
         .workspace {
             display: flex;
             flex: 1;
             overflow: hidden;
         }
 
-        .tab-content-view {
-            display: none;
-            width: 100%;
-            height: 100%;
-        }
-        .tab-content-view.active {
-            display: flex;
-        }
-
+        /* PANNEAU DE CONTRÔLE GAUCHE */
         .control-panel {
-            width: 450px;
-            background: #18181F;
-            border-right: 1px solid #2B2B36;
-            padding: 16px;
-            overflow-y: auto;
+            width: 440px;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border-subtle);
             display: flex;
             flex-direction: column;
-            gap: 12px;
             flex-shrink: 0;
+            overflow: hidden;
         }
-        .section-title {
-            font-family: 'Fredoka', sans-serif;
-            font-size: 0.95rem;
-            color: #E2E8F0;
-            border-bottom: 1px solid #2B2B36;
-            padding-bottom: 5px;
-            margin: 6px 0;
+
+        .control-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .panel-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .panel-box-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            font-weight: 600;
         }
-        .form-group {
+
+        .section-header-bar {
             display: flex;
-            flex-direction: column;
-            gap: 3px;
-            margin-bottom: 5px;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 2px;
         }
+        .section-header-bar h2 {
+            margin: 0;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
         .form-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 8px;
+            gap: 10px;
         }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
         label {
-            font-size: 0.70rem;
-            color: #94A3B8;
+            font-size: 0.68rem;
+            color: var(--text-muted);
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.45px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
-        input, select {
-            background: #23232C;
-            border: 1px solid #3A3A4A;
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
             border-radius: 6px;
-            padding: 6px 8px;
-            color: #FFF;
+            padding: 7px 9px;
+            color: var(--text-main);
             font-family: inherit;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             outline: none;
             width: 100%;
+            transition: border-color 0.15s, box-shadow 0.15s;
         }
         input:focus, select:focus {
-            border-color: var(--rouge);
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 2px var(--rouge-soft);
+        }
+
+        /* Stepper calibrage */
+        .stepper-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .stepper-group input {
+            text-align: center;
+            padding: 6px 4px;
+            font-weight: 600;
+        }
+        .btn-step {
+            background: #252B3B;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            width: 28px;
+            height: 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.15s;
+        }
+        .btn-step:hover { background: #333B52; }
+
+        /* Range slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 5px;
+            background: #2A3042;
+            border-radius: 4px;
+            outline: none;
+            margin: 4px 0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--rouge);
+            cursor: pointer;
+            border: 2px solid #FFF;
+        }
+
+        /* Checkbox custom */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 4px;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            user-select: none;
+        }
+        .toggle-row input[type="checkbox"] {
+            accent-color: var(--rouge);
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        /* BOUTONS */
+        .btn-primary {
+            background: var(--rouge);
+            color: #FFF;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 16px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: background 0.15s, transform 0.1s;
+        }
+        .btn-primary:hover { background: var(--rouge-hover); }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .btn-secondary {
+            background: #252B3B;
+            color: var(--text-main);
+            border: 1px solid #353D54;
+            border-radius: 7px;
+            padding: 6px 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.15s;
+        }
+        .btn-secondary:hover { background: #2F374C; border-color: #4A5575; }
+
+        .btn-ghost {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            cursor: pointer;
+            padding: 3px 6px;
+            border-radius: 5px;
+            transition: color 0.15s, background 0.15s;
+        }
+        .btn-ghost:hover { color: #FFF; background: rgba(255,255,255,0.06); }
+
+        .btn-add-model {
+            background: #10B981;
+            color: #FFF;
+            border: none;
+            border-radius: 7px;
+            padding: 5px 11px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .btn-add-model:hover { background: #059669; }
+
+        /* CARTES DE MODÈLES (ACCORDÉON PRO) */
+        #modelsContainer {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
 
         .model-card {
-            background: #22222C;
-            border: 1px solid #363646;
-            border-left: 4px solid var(--rouge);
-            padding: 10px 12px;
-            border-radius: 8px;
-            margin-bottom: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--card-accent, #C41E3A);
+            border-radius: 9px;
+            overflow: hidden;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
+        .model-card.is-open {
+            border-color: #3B435B;
+            border-left-color: var(--card-accent, #C41E3A);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+        }
+
         .model-card-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            padding: 9px 11px;
+            cursor: pointer;
+            user-select: none;
+            gap: 8px;
         }
-        .model-card-title {
+        .model-card-header:hover {
+            background: rgba(255,255,255,0.025);
+        }
+
+        .model-header-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .chevron-icon {
+            color: var(--text-dim);
+            font-size: 0.7rem;
+            transition: transform 0.2s;
+            width: 14px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .model-card.is-open .chevron-icon {
+            transform: rotate(90deg);
+            color: var(--text-main);
+        }
+
+        .card-summary-block {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .card-summary-main {
             font-family: 'Fredoka', sans-serif;
+            font-size: 0.86rem;
+            font-weight: 600;
             color: #FFF;
-            font-size: 0.85rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .card-summary-sub {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .model-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .qty-pill {
+            display: inline-flex;
+            align-items: center;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .qty-pill button {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            width: 22px;
+            height: 24px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.82rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .qty-pill button:hover { background: #262C3D; color: #FFF; }
+        .qty-pill span {
+            min-width: 20px;
+            text-align: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #FFF;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            width: 24px;
+            height: 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            transition: all 0.15s;
+        }
+        .icon-btn:hover { background: #282F42; color: #FFF; }
+        .icon-btn.del:hover { background: rgba(239, 68, 68, 0.15); color: #F87171; border-color: rgba(239, 68, 68, 0.3); }
+
+        .model-card-body {
+            display: none;
+            padding: 10px 12px 12px 12px;
+            border-top: 1px solid var(--border-subtle);
+            background: rgba(15, 17, 23, 0.35);
+            flex-direction: column;
+            gap: 8px;
+        }
+        .model-card.is-open .model-card-body {
+            display: flex;
         }
 
         .preset-bar {
             display: flex;
             flex-wrap: wrap;
             gap: 4px;
-            margin-bottom: 2px;
         }
         .btn-preset-mini {
-            background: #2D2D3A;
-            border: 1px solid #45455A;
-            color: #E2E8F0;
-            padding: 3px 6px;
-            border-radius: 4px;
+            background: #232838;
+            border: 1px solid #32394F;
+            color: #CBD5E1;
+            padding: 4px 7px;
+            border-radius: 5px;
             cursor: pointer;
-            font-size: 0.65rem;
+            font-size: 0.67rem;
+            font-weight: 500;
+            transition: all 0.15s;
         }
         .btn-preset-mini:hover {
             border-color: var(--rouge);
-            background: #3B3B4C;
+            background: #2C3246;
+            color: #FFF;
         }
 
-        .btn-action {
-            background: var(--rouge);
-            color: #FFF;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 16px;
-            font-family: 'Fredoka', sans-serif;
-            font-size: 0.95rem;
-            cursor: pointer;
+        /* PIED DE PANNEAU FIXE */
+        .control-footer {
+            padding: 12px 16px;
+            background: var(--bg-panel);
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .print-tip {
+            font-size: 0.7rem;
+            color: #FCD34D;
+            background: rgba(217, 119, 6, 0.12);
+            border: 1px solid rgba(217, 119, 6, 0.25);
+            border-radius: 6px;
+            padding: 6px 9px;
+            line-height: 1.35;
+        }
+
+        /* ZONE D'APERÇU DROITE */
+        .preview-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0B0D12;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .preview-toolbar {
+            height: 44px;
+            background: #13161F;
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0 20px;
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .toolbar-group {
+            display: flex;
+            align-items: center;
             gap: 8px;
-            font-weight: 600;
-        }
-        .btn-action:hover { background: var(--rouge-hover); }
-
-        .btn-preset-load {
-            background: #2563EB;
-            color: #FFF;
-            border: none;
-            border-radius: 6px;
-            padding: 8px 10px;
-            font-family: 'Fredoka', sans-serif;
-            font-size: 0.80rem;
-            cursor: pointer;
-            font-weight: 600;
-        }
-        .btn-preset-load:hover { background: #1D4ED8; }
-
-        .btn-sm-add {
-            background: #10B981;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            padding: 4px 8px;
-            font-size: 0.70rem;
-            font-family: 'Fredoka', sans-serif;
-            cursor: pointer;
-        }
-        .btn-sm-del {
-            background: transparent;
-            color: #EF4444;
-            border: 1px solid #EF4444;
-            border-radius: 4px;
-            padding: 2px 5px;
-            font-size: 0.65rem;
-            cursor: pointer;
         }
 
-        .alert-info-box {
-            background: #2D271D;
-            border-left: 3px solid #D97706;
-            color: #FCD34D;
-            padding: 8px 10px;
-            border-radius: 6px;
+        .zoom-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            padding: 3px 8px;
+            border-radius: 5px;
+            cursor: pointer;
             font-size: 0.72rem;
-            line-height: 1.35;
+            font-weight: 600;
+        }
+        .zoom-btn:hover, .zoom-btn.active {
+            background: var(--rouge);
+            border-color: var(--rouge);
+            color: #FFF;
         }
 
         .preview-area {
             flex: 1;
-            background: #111116;
-            padding: 20px;
             overflow: auto;
+            padding: 28px 20px 60px 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
-            gap: 15px;
+            gap: 28px;
         }
 
+        .sheets-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 28px;
+            transform: scale(var(--preview-zoom));
+            transform-origin: top center;
+            transition: transform 0.15s ease;
+        }
+
+        .page-indicator {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            margin-bottom: -18px;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        /* ========================================================
+           FEUILLE A4 & GABARIT STRICT AVERY J8159 (63.5 x 33.9 mm)
+           ======================================================== */
         .a4-sheet {
             background: #FFFFFF;
             width: 210mm;
             height: 297mm;
             min-height: 297mm;
             max-height: 297mm;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
             display: grid;
             box-sizing: border-box;
             color: #1A1A1A;
             overflow: hidden;
             margin: 0 auto;
+            position: relative;
         }
 
-        /* GABARIT STRICT AVERY J8159 */
         .layout-avery-j8159 {
             padding-top: var(--calib-top, 13mm) !important;
             padding-bottom: 13mm !important;
@@ -305,171 +677,244 @@
             grid-template-rows: repeat(8, 33.9mm) !important;
             column-gap: 2.5mm !important;
             row-gap: 0mm !important;
-            background: #FAFAFA;
+            background: #F8FAFC;
         }
 
+        /* CELLULE D'ÉTIQUETTE : CENTRAGE + MARGE DE SÉCURITÉ ANTI-DÉCALAGE */
         .judo-label-card {
             width: 63.5mm !important;
             height: 33.9mm !important;
             max-width: 63.5mm !important;
             max-height: 33.9mm !important;
             background: #FFFFFF;
-            border: 0.15mm solid #E2E8F0;
+            border: 0.15mm solid #CBD5E1;
             border-radius: 1.5mm;
             overflow: hidden;
             display: flex;
-            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--safe-v, 4.5mm) var(--safe-h, 5mm);
             box-sizing: border-box;
             position: relative;
         }
 
         .judo-label-card.empty-slot {
-            background: transparent !important;
+            background: rgba(241, 245, 249, 0.6) !important;
             border: 0.15mm dashed #CBD5E1 !important;
         }
-
-        .label-header {
-            height: 6.8mm;
-            padding: 0 4px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            color: #FFFFFF;
-            font-family: 'Fredoka', sans-serif;
-            font-size: 0.58rem;
-            text-transform: uppercase;
+        .judo-label-card.empty-slot::after {
+            content: "Sautée";
+            font-size: 0.55rem;
+            color: #94A3B8;
+            font-weight: 500;
             letter-spacing: 0.3px;
+        }
+
+        /* Visualisation de la zone de sécurité à l'écran uniquement */
+        .show-safe-guides .label-safe-inner {
+            outline: 0.2mm dashed rgba(37, 99, 235, 0.45);
+            outline-offset: 0.6mm;
+        }
+
+        /* BLOC CENTRAL PROTÉGÉ */
+        .label-safe-inner {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: stretch;
+            gap: 2.6mm;
+            box-sizing: border-box;
+        }
+
+        /* LISERÉ VERTICAL COLORÉ À GAUCHE (REPÈRE VISUEL) */
+        .label-color-bar {
+            width: 2.4mm;
+            border-radius: 1.5mm;
+            background: var(--theme-color, #C41E3A);
             flex-shrink: 0;
         }
-        .label-header-left {
-            display: flex;
-            align-items: center;
-            gap: 3px;
-            font-weight: 700;
-        }
-        .label-header-badge {
-            font-size: 0.50rem;
-            padding: 1px 4px;
-            border-radius: 3px;
-            background: rgba(255,255,255,0.3);
-            font-weight: 700;
-        }
 
-        .label-body {
-            height: 27.1mm;
-            padding: 2.5mm 4mm;
+        /* CONTENU CENTRÉ À DROITE DU LISERÉ */
+        .label-content {
+            flex: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            box-sizing: border-box;
-            flex: 1;
+            justify-content: center;
+            gap: 1.1mm;
         }
 
-        .label-main-info {
+        /* Micro en-tête Dojo + Affectation */
+        .label-meta {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border-bottom: 0.2mm solid #F1F5F9;
-            padding-bottom: 1.5px;
+            gap: 4px;
             line-height: 1;
+        }
+        .label-club {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.48rem;
+            font-weight: 700;
+            color: #64748B;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+        .label-dest {
+            font-size: 0.45rem;
+            font-weight: 700;
+            color: #475569;
+            background: #F1F5F9;
+            padding: 0.5mm 1.4mm;
+            border-radius: 1mm;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        /* Ligne principale : Taille + Pastille Type */
+        .label-hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            line-height: 1.05;
+            padding-bottom: 0.8mm;
+            border-bottom: 0.18mm solid #E2E8F0;
         }
         .label-size-title {
             font-family: 'Fredoka', sans-serif;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-weight: 700;
-            color: #1A1A1A;
+            color: #0F172A;
             line-height: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .label-type-pill {
-            font-size: 0.48rem;
+            font-size: 0.44rem;
             font-weight: 700;
-            padding: 1px 4px;
-            border-radius: 6px;
+            padding: 0.6mm 1.6mm;
+            border-radius: 3mm;
             text-transform: uppercase;
+            background: var(--theme-bg, #FFEBEF);
+            color: var(--theme-text, #C41E3A);
+            white-space: nowrap;
+            flex-shrink: 0;
             line-height: 1.1;
         }
 
+        /* Détails (Lignes 1 à 3) */
         .label-details {
-            font-size: 0.58rem;
-            color: #475569;
-            line-height: 1.18;
             display: flex;
             flex-direction: column;
-            gap: 1px;
+            gap: 0.55mm;
+            line-height: 1.15;
         }
-        .label-details b { color: #0F172A; }
-
-        .label-footer-line {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-top: 0.2mm dashed #E2E8F0;
-            padding-top: 1.5px;
+        .label-l1 {
+            font-size: 0.55rem;
+            font-weight: 700;
+            color: #1E293B;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .label-l2 {
             font-size: 0.50rem;
-            color: #94A3B8;
-            font-family: 'Fredoka', sans-serif;
-            line-height: 1;
+            color: #475569;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .label-l3 {
+            font-size: 0.46rem;
+            color: #64748B;
+            font-style: italic;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        /* THÈMES */
-        .theme-complet .label-header { background: #C41E3A; }
-        .theme-complet .label-type-pill { background: #FFEBEF; color: #C41E3A; }
+        /* Variante Classeur / Compta */
+        .label-compta .label-size-title {
+            font-size: 0.72rem;
+            color: var(--theme-color, #1A1A1A);
+            white-space: normal;
+        }
 
-        .theme-veste .label-header { background: #E67E22; }
-        .theme-veste .label-type-pill { background: #FDF2E9; color: #D35400; }
+        /* ========================================================
+           THÈMES COULEURS (Liseré gauche + Pastille assortie)
+           ======================================================== */
+        .theme-complet   { --theme-color: #C41E3A; --theme-bg: #FFEBEF; --theme-text: #B01731; }
+        .theme-veste     { --theme-color: #E67E22; --theme-bg: #FEF3E6; --theme-text: #C05600; }
+        .theme-pantalon  { --theme-color: #27AE60; --theme-bg: #E9F8EF; --theme-text: #1B7A43; }
+        .theme-inconnu   { --theme-color: #8E44AD; --theme-bg: #F5ECFA; --theme-text: #6C2E85; }
+        .theme-ceintures { --theme-color: #2C3E50; --theme-bg: #EAEFF4; --theme-text: #2C3E50; }
+        .theme-compta    { --theme-color: #1A1A1A; --theme-bg: #FFEBEF; --theme-text: #C41E3A; }
 
-        .theme-pantalon .label-header { background: #27AE60; }
-        .theme-pantalon .label-type-pill { background: #E8F8F0; color: #1E8449; }
-
-        .theme-inconnu .label-header { background: #8E44AD; }
-        .theme-inconnu .label-type-pill { background: #F4ECF7; color: #712794; }
-
-        .theme-ceintures .label-header { background: #34495E; }
-        .theme-ceintures .label-type-pill { background: #EAECEE; color: #2C3E50; }
-
-        .theme-compta .label-header { background: #1A1A1A; }
-        .theme-compta .label-type-pill { background: #FFEBEF; color: #C41E3A; }
-
-        /* IMPRESSION DIRECTE */
+        /* ========================================================
+           IMPRESSION DIRECTE A4 STRICTE
+           ======================================================== */
         @page {
             size: A4 portrait;
             margin: 0 !important;
         }
+
         @media print {
             html, body {
                 width: 210mm !important;
-                height: 297mm !important;
+                height: auto !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 background: #FFFFFF !important;
                 color: #000000 !important;
-                overflow: hidden !important;
+                overflow: visible !important;
             }
-            .sidebar, .topbar, .control-panel, .no-print {
+            .sidebar, .topbar, .control-panel, .preview-toolbar, .page-indicator, .no-print {
                 display: none !important;
             }
-            .main-content, .workspace, .tab-content-view, .preview-area {
+            .main-content, .workspace, .preview-wrapper, .preview-area, .sheets-stage {
                 padding: 0 !important;
                 margin: 0 !important;
                 background: transparent !important;
                 display: block !important;
-                overflow: hidden !important;
+                overflow: visible !important;
                 width: 210mm !important;
-                height: 297mm !important;
+                height: auto !important;
+                transform: none !important;
+                gap: 0 !important;
             }
             .a4-sheet {
                 width: 210mm !important;
                 height: 297mm !important;
+                min-height: 297mm !important;
+                max-height: 297mm !important;
                 box-shadow: none !important;
-                page-break-inside: avoid !important;
+                background: #FFFFFF !important;
+                page-break-after: always !important;
+                break-after: page !important;
+            }
+            .a4-sheet:last-child {
                 page-break-after: avoid !important;
+                break-after: avoid !important;
+            }
+            /* Par défaut : pas de bordure imprimée sur les stickers Avery */
+            .judo-label-card {
+                border: none !important;
                 background: transparent !important;
             }
-            .judo-label-card {
-                border: 0.15mm solid #E2E8F0 !important;
+            .judo-label-card.empty-slot::after {
+                display: none !important;
             }
-            .judo-label-card.empty-slot {
-                border: none !important;
+            .label-safe-inner {
+                outline: none !important;
+            }
+            /* Si l'option "Test papier normal" est cochée */
+            body.print-cut-borders .judo-label-card {
+                border: 0.15mm solid #94A3B8 !important;
+            }
+            body.print-cut-borders .judo-label-card.empty-slot {
+                border: 0.15mm dashed #CBD5E1 !important;
             }
         }
     </style>
@@ -480,91 +925,195 @@
     <div class="sidebar"></div>
 
     <div class="main-content">
+        <!-- TOPBAR -->
         <header class="topbar">
-            <div class="topbar-title">
-                <span style="background:var(--rouge); color:#FFF; padding:4px 8px; border-radius:6px; font-size:0.9rem;">DOJO</span>
-                Studio Créateur & Étiquettes
+            <div class="topbar-left">
+                <span class="brand-pill">DOJO</span>
+                <span class="topbar-title">Studio Étiquettes</span>
+                <span class="topbar-subtitle">Avery J8159 • 63,5 × 33,9 mm</span>
             </div>
-            <nav class="tabs-nav">
-                <button class="tab-btn active">🏷️ Étiquettes Avery J8159</button>
-            </nav>
+            <div class="topbar-right">
+                <div class="sheet-counter-badge" id="sheetCounterBadge">
+                    <span class="dot"></span>
+                    <span id="sheetCounterText">0 / 24 cases • 1 page</span>
+                </div>
+                <button class="btn-primary" onclick="window.print()">🖨️ Imprimer</button>
+            </div>
         </header>
 
         <div class="workspace">
-            <section id="tab-etiquettes" class="tab-content-view active">
-                <div class="control-panel">
-                    <div class="section-title">
-                        <span>🎯 1. Calibrage & Marges Imprimante</span>
+            <!-- PANNEAU GAUCHE -->
+            <aside class="control-panel">
+                <div class="control-scroll">
+
+                    <!-- 1. CALIBRAGE & ZONE DE SÉCURITÉ -->
+                    <div class="panel-box">
+                        <div class="panel-box-header">
+                            <span>🎯 Calibrage & Anti-décalage</span>
+                            <button class="btn-ghost" onclick="resetCalibration()" title="Remettre les valeurs Avery par défaut">↺ Réinitialiser</button>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Décalage Vertical Y (mm)</label>
+                                <div class="stepper-group">
+                                    <button type="button" class="btn-step" onclick="nudgeInput('calibTop', -0.5)">−</button>
+                                    <input type="number" id="calibTop" value="13.0" step="0.5" oninput="applyCalibration()">
+                                    <button type="button" class="btn-step" onclick="nudgeInput('calibTop', 0.5)">+</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Décalage Horizontal X (mm)</label>
+                                <div class="stepper-group">
+                                    <button type="button" class="btn-step" onclick="nudgeInput('calibLeft', -0.5)">−</button>
+                                    <input type="number" id="calibLeft" value="7.2" step="0.5" oninput="applyCalibration()">
+                                    <button type="button" class="btn-step" onclick="nudgeInput('calibLeft', 0.5)">+</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <span>Marge de sécurité centrée</span>
+                                <span id="safeMarginVal" style="color:var(--text-main);">4.5 mm</span>
+                            </label>
+                            <input type="range" id="safeMarginRange" min="3.0" max="6.0" step="0.5" value="4.5" oninput="applyCalibration()">
+                        </div>
+
+                        <div class="form-row" style="align-items: end;">
+                            <div class="form-group">
+                                <label>Sauter X cases (entamée)</label>
+                                <div class="stepper-group">
+                                    <button type="button" class="btn-step" onclick="nudgeSkip(-1)">−</button>
+                                    <input type="number" id="lblSkip" value="0" min="0" max="23" oninput="renderFullSheet()">
+                                    <button type="button" class="btn-step" onclick="nudgeSkip(1)">+</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <button type="button" class="btn-secondary" style="height:30px;" onclick="loadSavedPdfModels()">📥 Planche PDF</button>
+                            </div>
+                        </div>
+
+                        <label class="toggle-row">
+                            <span>Imprimer les cadres (test sur papier 80g)</span>
+                            <input type="checkbox" id="chkPrintBorders" onchange="togglePrintBorders()">
+                        </label>
                     </div>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Ajustement Vertical Y (mm)</label>
-                            <input type="number" id="calibTop" value="13.0" step="0.5" oninput="applyCalibration()" title="Augmenter si l'impression est trop haute">
+                    <!-- 2. LISTE DES MODÈLES -->
+                    <div class="section-header-bar">
+                        <h2>🥋 Modèles d'étiquettes</h2>
+                        <div style="display:flex; gap:6px;">
+                            <button class="btn-ghost" onclick="clearAllModels()" title="Tout vider">Vider</button>
+                            <button class="btn-add-model" onclick="addNewModelCard(null, true)">+ Nouveau</button>
                         </div>
-                        <div class="form-group">
-                            <label>Ajustement Horizontal X (mm)</label>
-                            <input type="number" id="calibLeft" value="7.2" step="0.5" oninput="applyCalibration()" title="Augmenter si l'impression est trop à gauche">
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label>Sauter X étiquettes</label>
-                            <input type="number" id="lblSkip" value="0" min="0" max="23" oninput="renderFullSheet()">
-                        </div>
-                        <div class="form-group" style="justify-content: flex-end;">
-                            <button class="btn-preset-load" onclick="loadSavedPdfModels()">📥 Recharger Planche PDF</button>
-                        </div>
-                    </div>
-
-                    <div class="section-title">
-                        <span>🥋 2. Liste des Modèles</span>
-                        <button class="btn-sm-add" onclick="addNewModelCard()">+ Nouveau</button>
                     </div>
 
                     <div id="modelsContainer"></div>
 
-                    <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
-                        <button class="btn-action" onclick="window.print()">🖨️ Imprimer la Planche A4</button>
-                    </div>
+                </div>
 
-                    <div class="alert-info-box">
-                        ⚠️ <b>Important lors de l'impression :</b>
-                        <br>1. Choisis <b>Marges : Aucune</b> (ou Minimales).
-                        <br>2. Échelle : <b>100%</b> (pas d'ajustement automatique).
+                <!-- PIED DE PANNEAU -->
+                <div class="control-footer">
+                    <div class="print-tip">
+                        ⚠️ <b>Impression :</b> Marges sur <b>Aucune</b> • Échelle à <b>100%</b> (pas d'ajustement automatique).
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ZONE D'APERÇU -->
+            <main class="preview-wrapper">
+                <div class="preview-toolbar no-print">
+                    <div class="toolbar-group">
+                        <label style="text-transform:none; letter-spacing:0; font-weight:500; cursor:pointer; display:flex; align-items:center; gap:6px; color:var(--text-muted);">
+                            <input type="checkbox" id="chkSafeGuides" checked onchange="toggleSafeGuides()" style="accent-color:#3B82F6; cursor:pointer;">
+                            Afficher la zone de sécurité (écran uniquement)
+                        </label>
+                    </div>
+                    <div class="toolbar-group">
+                        <span>Zoom :</span>
+                        <button class="zoom-btn" onclick="setZoom(0.7, this)">70%</button>
+                        <button class="zoom-btn active" onclick="setZoom(0.88, this)">88%</button>
+                        <button class="zoom-btn" onclick="setZoom(1.0, this)">100%</button>
+                        <button class="zoom-btn" onclick="setZoom(1.2, this)">120%</button>
                     </div>
                 </div>
 
                 <div class="preview-area">
-                    <div style="color:#94A3B8; font-size:0.85rem;" class="no-print">
-                        💡 <b>Gabarit Avery J8159 (63.5 × 33.9 mm)</b> — Alignement 3 colonnes × 8 lignes.
-                    </div>
-                    <div class="a4-sheet layout-avery-j8159" id="labelSheetContainer"></div>
+                    <div class="sheets-stage show-safe-guides" id="sheetsStage"></div>
                 </div>
-            </section>
+            </main>
         </div>
     </div>
 
     <script>
         let modelCount = 0;
 
+        const THEME_ACCENTS = {
+            'theme-complet':   '#C41E3A',
+            'theme-veste':     '#E67E22',
+            'theme-pantalon':  '#27AE60',
+            'theme-inconnu':   '#8E44AD',
+            'theme-ceintures': '#334155',
+            'theme-compta':    '#64748B'
+        };
+
         function applyCalibration() {
-            const topVal = document.getElementById('calibTop').value || '13';
-            const leftVal = document.getElementById('calibLeft').value || '7.2';
-            document.documentElement.style.setProperty('--calib-top', topVal + 'mm');
-            document.documentElement.style.setProperty('--calib-left', leftVal + 'mm');
+            const topVal = parseFloat(document.getElementById('calibTop').value);
+            const leftVal = parseFloat(document.getElementById('calibLeft').value);
+            const safeVal = parseFloat(document.getElementById('safeMarginRange').value) || 4.5;
+
+            document.documentElement.style.setProperty('--calib-top', (isNaN(topVal) ? 13 : topVal) + 'mm');
+            document.documentElement.style.setProperty('--calib-left', (isNaN(leftVal) ? 7.2 : leftVal) + 'mm');
+            document.documentElement.style.setProperty('--safe-v', safeVal + 'mm');
+            document.documentElement.style.setProperty('--safe-h', (safeVal + 0.5) + 'mm');
+
+            document.getElementById('safeMarginVal').innerText = safeVal.toFixed(1) + ' mm';
         }
 
-        function addNewModelCard(defaultData = null) {
+        function resetCalibration() {
+            document.getElementById('calibTop').value = '13.0';
+            document.getElementById('calibLeft').value = '7.2';
+            document.getElementById('safeMarginRange').value = '4.5';
+            applyCalibration();
+        }
+
+        function nudgeInput(id, delta) {
+            const el = document.getElementById(id);
+            const current = parseFloat(el.value) || 0;
+            el.value = (current + delta).toFixed(1);
+            applyCalibration();
+        }
+
+        function nudgeSkip(delta) {
+            const el = document.getElementById('lblSkip');
+            const current = parseInt(el.value) || 0;
+            el.value = Math.max(0, Math.min(23, current + delta));
+            renderFullSheet();
+        }
+
+        function toggleSafeGuides() {
+            const stage = document.getElementById('sheetsStage');
+            const checked = document.getElementById('chkSafeGuides').checked;
+            stage.classList.toggle('show-safe-guides', checked);
+        }
+
+        function togglePrintBorders() {
+            const checked = document.getElementById('chkPrintBorders').checked;
+            document.body.classList.toggle('print-cut-borders', checked);
+        }
+
+        function setZoom(val, btn) {
+            document.documentElement.style.setProperty('--preview-zoom', val);
+            document.querySelectorAll('.zoom-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+        }
+
+        function addNewModelCard(defaultData = null, startOpen = false) {
             modelCount++;
             const id = 'model_' + modelCount;
             const container = document.getElementById('modelsContainer');
             if (!container) return;
-
-            const card = document.createElement('div');
-            card.className = 'model-card';
-            card.id = id;
 
             const data = defaultData || {
                 type: 'JUDOGI COMPLET',
@@ -578,96 +1127,176 @@
                 qty: 1
             };
 
+            const card = document.createElement('div');
+            card.className = 'model-card' + (startOpen ? ' is-open' : '');
+            card.id = id;
+            card.style.setProperty('--card-accent', THEME_ACCENTS[data.theme] || '#C41E3A');
+
             card.innerHTML = `
-                <div class="model-card-header">
-                    <div class="model-card-title">🏷️ #${modelCount} <span class="card-summary">${escapeHTML(data.size)}</span></div>
-                    <button class="btn-sm-del" onclick="removeModelCard('${id}')">✕</button>
-                </div>
-
-                <div class="preset-bar">
-                    <button type="button" class="btn-preset-mini" onclick="applyCardPreset('${id}', 'COMPLET_CLUB')">🥋 Prêt Club</button>
-                    <button type="button" class="btn-preset-mini" onclick="applyCardPreset('${id}', 'COMPLET_ECOLE')">🥋 École</button>
-                    <button type="button" class="btn-preset-mini" onclick="applyCardPreset('${id}', 'VESTE_SEULE')">🧥 Veste</button>
-                    <button type="button" class="btn-preset-mini" onclick="applyCardPreset('${id}', 'PANTALON_SEUL')">👖 Pantalon</button>
-                    <button type="button" class="btn-preset-mini" onclick="applyCardPreset('${id}', 'COMPTA')">📁 Compta</button>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Type de pièce</label>
-                        <select class="m-type" onchange="renderFullSheet()">
-                            <option value="JUDOGI COMPLET" ${data.type === 'JUDOGI COMPLET' ? 'selected':''}>JUDOGI COMPLET</option>
-                            <option value="VESTE SEULE" ${data.type === 'VESTE SEULE' ? 'selected':''}>VESTE SEULE</option>
-                            <option value="PANTALON SEUL" ${data.type === 'PANTALON SEUL' ? 'selected':''}>PANTALON SEUL</option>
-                            <option value="PIÈCE DÉPAREILLÉE" ${data.type === 'PIÈCE DÉPAREILLÉE' ? 'selected':''}>PIÈCE DÉPAREILLÉE</option>
-                            <option value="LOT DE CEINTURES" ${data.type === 'LOT DE CEINTURES' ? 'selected':''}>LOT DE CEINTURES</option>
-                            <option value="VIGNETTE CLASSEUR" ${data.type === 'VIGNETTE CLASSEUR' ? 'selected':''}>VIGNETTE CLASSEUR</option>
-                        </select>
+                <div class="model-card-header" onclick="toggleCard('${id}')">
+                    <div class="model-header-info">
+                        <span class="chevron-icon">▶</span>
+                        <div class="card-summary-block">
+                            <span class="card-summary-main">${escapeHTML(data.size)}</span>
+                            <span class="card-summary-sub">${escapeHTML(data.type)} • ${escapeHTML(data.dest)}</span>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Taille / Intitulé</label>
-                        <input type="text" class="m-size" value="${data.size}" oninput="renderFullSheet()">
+                    <div class="model-header-actions" onclick="event.stopPropagation()">
+                        <div class="qty-pill">
+                            <button type="button" onclick="adjustCardQty('${id}', -1)" title="Retirer 1">−</button>
+                            <span class="qty-display">${data.qty}</span>
+                            <button type="button" onclick="adjustCardQty('${id}', 1)" title="Ajouter 1">+</button>
+                        </div>
+                        <button type="button" class="icon-btn" onclick="duplicateModelCard('${id}')" title="Dupliquer">⧉</button>
+                        <button type="button" class="icon-btn del" onclick="removeModelCard('${id}')" title="Supprimer">✕</button>
                     </div>
                 </div>
 
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Affectation</label>
-                        <select class="m-dest" onchange="renderFullSheet()">
-                            <option value="PRÊT CLUB" ${data.dest === 'PRÊT CLUB' ? 'selected':''}>PRÊT CLUB</option>
-                            <option value="ÉCOLE / TER" ${data.dest === 'ÉCOLE / TER' ? 'selected':''}>ÉCOLE / TER</option>
-                            <option value="STOCK GÉNÉRAL" ${data.dest === 'STOCK GÉNÉRAL' ? 'selected':''}>STOCK GÉNÉRAL</option>
-                            <option value="GESTION / ADMIN" ${data.dest === 'GESTION / ADMIN' ? 'selected':''}>GESTION / ADMIN</option>
-                        </select>
+                <div class="model-card-body">
+                    <div class="preset-bar">
+                        <button type="button" class="btn-preset-mini" onclick="applyCardPreset('${id}', 'COMPLET_CLUB')">🥋 Prêt Club</button>
+                        <button type="button" class="btn-preset-mini" onclick="applyCardPreset('${id}', 'COMPLET_ECOLE')">🏫 École</button>
+                        <button type="button" class="btn-preset-mini" onclick="applyCardPreset('${id}', 'VESTE_SEULE')">🧥 Veste</button>
+                        <button type="button" class="btn-preset-mini" onclick="applyCardPreset('${id}', 'PANTALON_SEUL')">👖 Pantalon</button>
+                        <button type="button" class="btn-preset-mini" onclick="applyCardPreset('${id}', 'COMPTA')">📁 Compta</button>
                     </div>
-                    <div class="form-group">
-                        <label>Thème visuel</label>
-                        <select class="m-theme" onchange="renderFullSheet()">
-                            <option value="theme-complet" ${data.theme === 'theme-complet' ? 'selected':''}>🔴 Rouge (Complet)</option>
-                            <option value="theme-veste" ${data.theme === 'theme-veste' ? 'selected':''}>🟠 Orange (Veste)</option>
-                            <option value="theme-pantalon" ${data.theme === 'theme-pantalon' ? 'selected':''}>🟢 Vert (Pantalon)</option>
-                            <option value="theme-inconnu" ${data.theme === 'theme-inconnu' ? 'selected':''}>🟣 Violet (Taille ?)</option>
-                            <option value="theme-ceintures" ${data.theme === 'theme-ceintures' ? 'selected':''}>🔵 Bleu Nuit</option>
-                            <option value="theme-compta" ${data.theme === 'theme-compta' ? 'selected':''}>⚫ Noir / Compta</option>
-                        </select>
-                    </div>
-                </div>
 
-                <div class="form-group">
-                    <label>Ligne 1</label>
-                    <input type="text" class="m-l1" value="${data.l1}" oninput="renderFullSheet()">
-                </div>
-                <div class="form-group">
-                    <label>Ligne 2</label>
-                    <input type="text" class="m-l2" value="${data.l2}" oninput="renderFullSheet()">
-                </div>
-                <div class="form-group">
-                    <label>Ligne 3</label>
-                    <input type="text" class="m-l3" value="${data.l3}" oninput="renderFullSheet()">
-                </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Type de pièce</label>
+                            <select class="m-type" onchange="syncCardAndRender('${id}')">
+                                <option value="JUDOGI COMPLET" ${data.type === 'JUDOGI COMPLET' ? 'selected':''}>JUDOGI COMPLET</option>
+                                <option value="VESTE SEULE" ${data.type === 'VESTE SEULE' ? 'selected':''}>VESTE SEULE</option>
+                                <option value="PANTALON SEUL" ${data.type === 'PANTALON SEUL' ? 'selected':''}>PANTALON SEUL</option>
+                                <option value="PIÈCE DÉPAREILLÉE" ${data.type === 'PIÈCE DÉPAREILLÉE' ? 'selected':''}>PIÈCE DÉPAREILLÉE</option>
+                                <option value="LOT DE CEINTURES" ${data.type === 'LOT DE CEINTURES' ? 'selected':''}>LOT DE CEINTURES</option>
+                                <option value="VIGNETTE CLASSEUR" ${data.type === 'VIGNETTE CLASSEUR' ? 'selected':''}>VIGNETTE CLASSEUR</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Taille / Intitulé</label>
+                            <input type="text" class="m-size" value="${escapeAttr(data.size)}" oninput="syncCardAndRender('${id}')">
+                        </div>
+                    </div>
 
-                <div class="form-row">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Affectation</label>
+                            <select class="m-dest" onchange="syncCardAndRender('${id}')">
+                                <option value="PRÊT CLUB" ${data.dest === 'PRÊT CLUB' ? 'selected':''}>PRÊT CLUB</option>
+                                <option value="ÉCOLE / TER" ${data.dest === 'ÉCOLE / TER' ? 'selected':''}>ÉCOLE / TER</option>
+                                <option value="STOCK GÉNÉRAL" ${data.dest === 'STOCK GÉNÉRAL' ? 'selected':''}>STOCK GÉNÉRAL</option>
+                                <option value="GESTION / ADMIN" ${data.dest === 'GESTION / ADMIN' ? 'selected':''}>GESTION / ADMIN</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Couleur du liseré</label>
+                            <select class="m-theme" onchange="syncCardAndRender('${id}')">
+                                <option value="theme-complet" ${data.theme === 'theme-complet' ? 'selected':''}>🔴 Rouge (Complet)</option>
+                                <option value="theme-veste" ${data.theme === 'theme-veste' ? 'selected':''}>🟠 Orange (Veste)</option>
+                                <option value="theme-pantalon" ${data.theme === 'theme-pantalon' ? 'selected':''}>🟢 Vert (Pantalon)</option>
+                                <option value="theme-inconnu" ${data.theme === 'theme-inconnu' ? 'selected':''}>🟣 Violet (Taille ?)</option>
+                                <option value="theme-ceintures" ${data.theme === 'theme-ceintures' ? 'selected':''}>🔵 Bleu Nuit (Ceintures)</option>
+                                <option value="theme-compta" ${data.theme === 'theme-compta' ? 'selected':''}>⚫ Noir (Compta)</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <div class="form-group">
-                        <label>Police Titre</label>
-                        <select class="m-font" onchange="renderFullSheet()">
-                            <option value="'Fredoka', sans-serif" ${data.font.includes('Fredoka') ? 'selected':''}>Fredoka</option>
-                            <option value="'Roboto', sans-serif" ${data.font.includes('Roboto') ? 'selected':''}>Roboto</option>
-                            <option value="'Montserrat', sans-serif" ${data.font.includes('Montserrat') ? 'selected':''}>Montserrat</option>
-                        </select>
+                        <label>Ligne 1 (Principale)</label>
+                        <input type="text" class="m-l1" value="${escapeAttr(data.l1)}" oninput="renderFullSheet()">
                     </div>
                     <div class="form-group">
-                        <label>Quantité voulue</label>
-                        <input type="number" class="m-qty" value="${data.qty}" min="1" max="24" oninput="renderFullSheet()">
+                        <label>Ligne 2 (Détail)</label>
+                        <input type="text" class="m-l2" value="${escapeAttr(data.l2)}" oninput="renderFullSheet()">
+                    </div>
+                    <div class="form-group">
+                        <label>Ligne 3 (Note optionnelle)</label>
+                        <input type="text" class="m-l3" value="${escapeAttr(data.l3)}" oninput="renderFullSheet()">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Police Titre</label>
+                            <select class="m-font" onchange="renderFullSheet()">
+                                <option value="'Fredoka', sans-serif" ${data.font.includes('Fredoka') ? 'selected':''}>Fredoka (Dojo)</option>
+                                <option value="'Roboto', sans-serif" ${data.font.includes('Roboto') ? 'selected':''}>Roboto</option>
+                                <option value="'Montserrat', sans-serif" ${data.font.includes('Montserrat') ? 'selected':''}>Montserrat</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantité</label>
+                            <input type="number" class="m-qty" value="${data.qty}" min="1" max="48" oninput="syncCardAndRender('${id}')">
+                        </div>
                     </div>
                 </div>
             `;
+
             container.appendChild(card);
             renderFullSheet();
         }
 
+        function toggleCard(cardId) {
+            const card = document.getElementById(cardId);
+            if (card) card.classList.toggle('is-open');
+        }
+
+        function adjustCardQty(cardId, delta) {
+            const card = document.getElementById(cardId);
+            if (!card) return;
+            const input = card.querySelector('.m-qty');
+            const next = Math.max(1, Math.min(48, (parseInt(input.value) || 1) + delta));
+            input.value = next;
+            syncCardAndRender(cardId);
+        }
+
+        function syncCardAndRender(cardId) {
+            const card = document.getElementById(cardId);
+            if (!card) return;
+            const size = card.querySelector('.m-size').value;
+            const type = card.querySelector('.m-type').value;
+            const dest = card.querySelector('.m-dest').value;
+            const theme = card.querySelector('.m-theme').value;
+            const qty = Math.max(1, parseInt(card.querySelector('.m-qty').value) || 1);
+
+            card.querySelector('.card-summary-main').innerText = size || 'Sans titre';
+            card.querySelector('.card-summary-sub').innerText = `${type} • ${dest}`;
+            card.querySelector('.qty-display').innerText = qty;
+            card.style.setProperty('--card-accent', THEME_ACCENTS[theme] || '#C41E3A');
+
+            renderFullSheet();
+        }
+
+        function duplicateModelCard(cardId) {
+            const card = document.getElementById(cardId);
+            if (!card) return;
+            const data = {
+                type: card.querySelector('.m-type').value,
+                size: card.querySelector('.m-size').value,
+                dest: card.querySelector('.m-dest').value,
+                l1: card.querySelector('.m-l1').value,
+                l2: card.querySelector('.m-l2').value,
+                l3: card.querySelector('.m-l3').value,
+                theme: card.querySelector('.m-theme').value,
+                font: card.querySelector('.m-font').value,
+                qty: parseInt(card.querySelector('.m-qty').value) || 1
+            };
+            addNewModelCard(data, true);
+        }
+
         function removeModelCard(cardId) {
             const el = document.getElementById(cardId);
-            if (el) { el.remove(); renderFullSheet(); }
+            if (el) {
+                el.remove();
+                renderFullSheet();
+            }
+        }
+
+        function clearAllModels() {
+            const container = document.getElementById('modelsContainer');
+            if (container) container.innerHTML = '';
+            modelCount = 0;
+            renderFullSheet();
         }
 
         function applyCardPreset(cardId, presetType) {
@@ -724,7 +1353,7 @@
                 l3.value = '';
             }
 
-            renderFullSheet();
+            syncCardAndRender(cardId);
         }
 
         function loadSavedPdfModels() {
@@ -747,94 +1376,117 @@
                 { type: 'VIGNETTE CLASSEUR', size: 'EXERCICE COMPTABLE', dest: 'GESTION / ADMIN', l1: 'Saison 2026 - 2027', l2: 'Classeur Comptabilité & Factures', l3: '', theme: 'theme-compta', font: "'Fredoka', sans-serif", qty: 1 }
             ];
 
-            pdfList.forEach(item => addNewModelCard(item));
+            pdfList.forEach((item, idx) => addNewModelCard(item, idx === 0));
+        }
+
+        function buildLabelElement(item) {
+            const labelElem = document.createElement('div');
+            const isCompta = item.type === 'VIGNETTE CLASSEUR';
+            labelElem.className = `judo-label-card ${item.theme}${isCompta ? ' label-compta' : ''}`;
+
+            labelElem.innerHTML = `
+                <div class="label-safe-inner">
+                    <div class="label-color-bar"></div>
+                    <div class="label-content">
+                        <div class="label-meta">
+                            <span class="label-club">DOJO DORNOIS</span>
+                            <span class="label-dest">${escapeHTML(item.dest)}</span>
+                        </div>
+                        <div class="label-hero">
+                            <div class="label-size-title" style="font-family:${item.font}">${escapeHTML(item.size)}</div>
+                            <span class="label-type-pill">${escapeHTML(isCompta ? 'ADMIN' : item.type)}</span>
+                        </div>
+                        <div class="label-details">
+                            ${item.l1 ? `<div class="label-l1">${escapeHTML(item.l1)}</div>` : ''}
+                            ${item.l2 ? `<div class="label-l2">${escapeHTML(item.l2)}</div>` : ''}
+                            ${item.l3 ? `<div class="label-l3">${escapeHTML(item.l3)}</div>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+            return labelElem;
         }
 
         function renderFullSheet() {
-            const container = document.getElementById('labelSheetContainer');
+            const stage = document.getElementById('sheetsStage');
             const skipElem = document.getElementById('lblSkip');
-            if (!container || !skipElem) return;
+            if (!stage || !skipElem) return;
 
-            const skipCount = parseInt(skipElem.value) || 0;
-            container.innerHTML = '';
+            const skipCount = Math.max(0, parseInt(skipElem.value) || 0);
+            const slots = [];
 
             for (let i = 0; i < skipCount; i++) {
-                const emptyCard = document.createElement('div');
-                emptyCard.className = 'judo-label-card empty-slot';
-                container.appendChild(emptyCard);
+                slots.push({ empty: true });
             }
 
             const modelCards = document.querySelectorAll('.model-card');
+            let activeLabelsCount = 0;
+
             modelCards.forEach(card => {
-                const type = card.querySelector('.m-type').value;
-                const size = card.querySelector('.m-size').value;
-                const dest = card.querySelector('.m-dest').value;
-                const l1 = card.querySelector('.m-l1').value;
-                const l2 = card.querySelector('.m-l2').value;
-                const l3 = card.querySelector('.m-l3').value;
-                const theme = card.querySelector('.m-theme').value;
-                const font = card.querySelector('.m-font').value;
-                const qty = parseInt(card.querySelector('.m-qty').value) || 1;
-
-                const summary = card.querySelector('.card-summary');
-                if (summary) summary.innerText = size;
-
-                for (let q = 0; q < qty; q++) {
-                    const labelElem = document.createElement('div');
-                    labelElem.className = 'judo-label-card ' + theme;
-
-                    if (type === 'VIGNETTE CLASSEUR') {
-                        labelElem.innerHTML = `
-                            <div class="label-header">
-                                <div class="label-header-left">
-                                    <span>📁</span>
-                                    <span>DOJO DORNOIS</span>
-                                </div>
-                                <span class="label-header-badge">${escapeHTML(dest)}</span>
-                            </div>
-                            <div class="label-body" style="text-align:center; justify-content:center; gap:2px;">
-                                <div class="label-size-title" style="font-family:${font}; font-size:0.75rem; color:#C41E3A;">${escapeHTML(size)}</div>
-                                <div style="font-family:'Fredoka',sans-serif; font-size:0.62rem; font-weight:700;">${escapeHTML(l1)}</div>
-                                <div style="font-size:0.50rem; color:#64748B;">${escapeHTML(l2)}</div>
-                                <div class="label-footer-line" style="margin-top:2px;">
-                                    <span>dojodornois.fr</span>
-                                    <span>2026-2027</span>
-                                </div>
-                            </div>
-                        `;
-                    } else {
-                        labelElem.innerHTML = `
-                            <div class="label-header">
-                                <div class="label-header-left">
-                                    <span>🥋</span>
-                                    <span>DOJO DORNOIS</span>
-                                </div>
-                                <span class="label-header-badge">${escapeHTML(dest)}</span>
-                            </div>
-                            <div class="label-body">
-                                <div class="label-main-info">
-                                    <div class="label-size-title" style="font-family:${font}">${escapeHTML(size)}</div>
-                                    <span class="label-type-pill">${escapeHTML(type)}</span>
-                                </div>
-                                <div class="label-details">
-                                    <div><b>${escapeHTML(l1)}</b></div>
-                                    <div style="color:#64748B;">${escapeHTML(l2)}</div>
-                                    ${l3 ? `<div style="color:#94A3B8; font-style:italic;">${escapeHTML(l3)}</div>` : ''}
-                                </div>
-                                <div class="label-footer-line">
-                                    <span>dojodornois.fr</span>
-                                    <span>2026-2027</span>
-                                </div>
-                            </div>
-                        `;
-                    }
-                    container.appendChild(labelElem);
+                const item = {
+                    type: card.querySelector('.m-type').value,
+                    size: card.querySelector('.m-size').value,
+                    dest: card.querySelector('.m-dest').value,
+                    l1: card.querySelector('.m-l1').value,
+                    l2: card.querySelector('.m-l2').value,
+                    l3: card.querySelector('.m-l3').value,
+                    theme: card.querySelector('.m-theme').value,
+                    font: card.querySelector('.m-font').value,
+                    qty: Math.max(1, parseInt(card.querySelector('.m-qty').value) || 1)
+                };
+                for (let q = 0; q < item.qty; q++) {
+                    slots.push(item);
+                    activeLabelsCount++;
                 }
             });
+
+            // Découpage en pages de 24 étiquettes (minimum 1 page affichée)
+            const totalSlots = slots.length;
+            const totalPages = Math.max(1, Math.ceil(totalSlots / 24));
+
+            // Mise à jour du compteur dans la topbar
+            const counterText = document.getElementById('sheetCounterText');
+            if (counterText) {
+                counterText.innerText = `${activeLabelsCount} étiquette${activeLabelsCount > 1 ? 's' : ''} (${totalSlots}/${totalPages * 24} cases) • ${totalPages} page${totalPages > 1 ? 's' : ''}`;
+            }
+
+            stage.innerHTML = '';
+
+            for (let p = 0; p < totalPages; p++) {
+                if (totalPages > 1) {
+                    const ind = document.createElement('div');
+                    ind.className = 'page-indicator no-print';
+                    ind.innerText = `Planche A4 — Page ${p + 1} / ${totalPages}`;
+                    stage.appendChild(ind);
+                }
+
+                const sheet = document.createElement('div');
+                sheet.className = 'a4-sheet layout-avery-j8159';
+
+                const pageSlice = slots.slice(p * 24, (p + 1) * 24);
+                pageSlice.forEach(slot => {
+                    if (slot.empty) {
+                        const emptyCard = document.createElement('div');
+                        emptyCard.className = 'judo-label-card empty-slot';
+                        sheet.appendChild(emptyCard);
+                    } else {
+                        sheet.appendChild(buildLabelElement(slot));
+                    }
+                });
+
+                stage.appendChild(sheet);
+            }
         }
 
         function escapeHTML(str) {
-            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            return String(str ?? '')
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        function escapeAttr(str) {
+            return escapeHTML(str).replace(/"/g, "&quot;").replace(/'/g, "&#39;");
         }
 
         document.addEventListener('DOMContentLoaded', () => {
