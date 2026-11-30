@@ -32,6 +32,12 @@
             --ambre: #B45309;
             --ambre-clair: #FEF3C7;
             --ambre-border: #FDE68A;
+            --violet: #7E22CE;
+            --violet-clair: #F3E8FF;
+            --violet-border: #D8B4FE;
+            --indigo: #3730A3;
+            --indigo-clair: #E0E7FF;
+            --indigo-border: #C7D2FE;
             --sidebar-width: 280px;
             --topbar-height: 72px;
             --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.05);
@@ -701,6 +707,13 @@
             background-color: var(--rouge-soft);
         }
 
+        table.dojo-table tbody tr.row-reporte td {
+            background-color: #FAF9FC;
+        }
+        table.dojo-table tbody tr.row-reporte:hover td {
+            background-color: var(--rouge-soft);
+        }
+
         /* Badges École & Statut */
         .ecole-badge {
             display: inline-flex;
@@ -744,11 +757,12 @@
             gap: 6px;
             padding: 5px 12px;
             border-radius: 20px;
-            font-size: 0.76rem;
+            font-size: 0.74rem;
             font-weight: 700;
             text-transform: uppercase;
             cursor: pointer;
             user-select: none;
+            white-space: nowrap;
             transition: transform 0.12s, box-shadow 0.12s;
         }
         .statut-btn:hover {
@@ -763,6 +777,16 @@
             background: var(--ambre-clair);
             color: var(--ambre);
             border: 1px solid var(--ambre-border);
+        }
+        .statut-btn.reporte-dojo {
+            background: var(--violet-clair);
+            color: var(--violet);
+            border: 1px solid var(--violet-border);
+        }
+        .statut-btn.reporte-ecole {
+            background: var(--indigo-clair);
+            color: var(--indigo);
+            border: 1px solid var(--indigo-border);
         }
 
         /* ===== MODE GRILLE PAR CLASSES (AVEC DÉFILEMENT FLUIDE) ===== */
@@ -814,6 +838,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 8px;
             padding: 8px 10px;
             border-radius: 7px;
             background: var(--fond);
@@ -829,6 +854,16 @@
         .class-session-row.is-done {
             background: #F0FDF4;
             border-color: var(--vert-border);
+        }
+        .class-session-row.is-reporte-dojo {
+            background: #FAF5FF;
+            border-color: var(--violet-border);
+            border-style: dashed;
+        }
+        .class-session-row.is-reporte-ecole {
+            background: #EEF2FF;
+            border-color: var(--indigo-border);
+            border-style: dashed;
         }
 
         .panel-footer {
@@ -1134,7 +1169,7 @@
                         <div class="billing-icon">🧾</div>
                         <div>
                             <h3>Calculateur Automatique de Facturation — Romain Flammang</h3>
-                            <p>Montants calculés en direct selon les séances pointées en <strong>🟢 Validé</strong> sur le mois sélectionné (hors forfait club)</p>
+                            <p>Montants calculés en direct selon les séances pointées en <strong>🟢 Validé</strong> sur le mois sélectionné (hors forfait club et hors séances reportées)</p>
                         </div>
                     </div>
 
@@ -1181,6 +1216,9 @@
                             <option value="">⚡ Tous les statuts</option>
                             <option value="Validé">🟢 Validé uniquement</option>
                             <option value="Prévu">🟠 Prévu uniquement</option>
+                            <option value="Reporté (Dojo)">🟣 Reporté (Dojo)</option>
+                            <option value="Reporté (École)">🔵 Reporté (École)</option>
+                            <option value="ALL_REPORTES">🔁 Tous les reports (Dojo + École)</option>
                         </select>
                     </div>
 
@@ -1203,8 +1241,8 @@
                                 <th style="width: 85px;">Heures</th>
                                 <th style="width: 120px;">Coût Romain</th>
                                 <th>Séance & Remarques</th>
-                                <th style="width: 135px;">Statut (1 clic)</th>
-                                <th style="width: 90px; text-align: right;">Actions</th>
+                                <th style="width: 170px;">Statut (1 clic)</th>
+                                <th style="width: 80px; text-align: right;">Actions</th>
                             </tr>
                         </thead>
                         <tbody id="interventions-tbody"></tbody>
@@ -1219,7 +1257,7 @@
                     <div>
                         Sélection affichée : <strong id="footer-seances-count">0</strong> séances
                         (<span id="footer-seances-done" style="color: var(--vert); font-weight: 700;">0 validées</span> •
-                        <span id="footer-seances-todo" style="color: var(--ambre); font-weight: 700;">0 prévues</span>)
+                        <span id="footer-seances-todo" style="color: var(--ambre); font-weight: 700;">0 prévues</span><span id="footer-seances-rep" style="color: var(--violet); font-weight: 700;"></span>)
                     </div>
                     <div style="display: flex; gap: 20px; align-items: center;">
                         <span>Heures prévues : <strong id="footer-hours-total">0h</strong></span>
@@ -1244,7 +1282,7 @@
                             📊 Récapitulatif Mensuel des Factures Scolaires de Romain (Dornes vs Chantenay-Saint-Imbert)
                         </h3>
                         <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: var(--gris-moyen);">
-                            Ventilation automatique par mois et par école selon vos pointages (Tarif : <strong class="label-taux-romain">30 €</strong>/h)
+                            Ventilation automatique par mois et par école selon vos pointages (Tarif : <strong class="label-taux-romain">30 €</strong>/h — séances reportées exclues)
                         </p>
                     </div>
                 </div>
@@ -1456,13 +1494,15 @@
                         <select id="f-statut" class="form-control">
                             <option value="Prévu">🟠 Prévu (À venir)</option>
                             <option value="Validé">🟢 Validé (Cours fait)</option>
+                            <option value="Reporté (Dojo)">🟣 Reporté (par le Dojo)</option>
+                            <option value="Reporté (École)">🔵 Reporté (par l'École)</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label>Créneau horaire & Notes de séance</label>
-                    <textarea id="f-notes" class="form-control" style="height: 110px; resize: vertical;" placeholder="Ex: Séance 1/7 - 13h45 à 14h45..."></textarea>
+                    <label>Créneau horaire & Notes de séance (ex : date de report)</label>
+                    <textarea id="f-notes" class="form-control" style="height: 110px; resize: vertical;" placeholder="Ex: Séance 1/7 - 13h45 à 14h45 (ou motif/date de report)..."></textarea>
                 </div>
             </div>
             <div class="drawer-foot">
@@ -1655,8 +1695,27 @@
             notesList: []
         };
 
-        let activeBillingMonth = '2026-11'; // Par défaut sur Novembre 2026 !
+        let activeBillingMonth = '2026-11';
         let currentViewMode = 'list';
+
+        const STATUT_ORDER = ['Prévu', 'Validé', 'Reporté (Dojo)', 'Reporté (École)'];
+
+        function isStatutReporte(statut) {
+            return statut === 'Reporté (Dojo)' || statut === 'Reporté (École)' || statut === 'Reporté';
+        }
+
+        function getStatutMeta(statut) {
+            if (statut === 'Validé') {
+                return { cls: 'valide', rowCls: 'is-done', label: '🟢 Validé', isDone: true, isRep: false };
+            }
+            if (statut === 'Reporté (Dojo)') {
+                return { cls: 'reporte-dojo', rowCls: 'is-reporte-dojo', label: '🟣 Reporté (Dojo)', isDone: false, isRep: true };
+            }
+            if (statut === 'Reporté (École)') {
+                return { cls: 'reporte-ecole', rowCls: 'is-reporte-ecole', label: '🔵 Reporté (École)', isDone: false, isRep: true };
+            }
+            return { cls: 'prevu', rowCls: '', label: '🟠 Prévu', isDone: false, isRep: false };
+        }
 
         const MOIS_NOMS = {
             '01': 'Janvier', '02': 'Février', '03': 'Mars', '04': 'Avril',
@@ -1784,7 +1843,6 @@
 
         function selectBillingMonth(yyyyMm) {
             activeBillingMonth = yyyyMm;
-            // Synchronise aussi le filtre mois du tableau si souhaité
             const fMois = document.getElementById('filter-mois');
             fMois.value = yyyyMm === 'ALL' ? '' : yyyyMm;
             renderMonthlyBillingWidget();
@@ -1803,7 +1861,6 @@
                 activeBillingMonth = months.includes('2026-11') ? '2026-11' : (months[0] || 'ALL');
             }
 
-            // 1. Barre de pastilles de mois
             const pillsBar = document.getElementById('monthPillsBar');
             let pillsHtml = `<button class="month-pill ${activeBillingMonth === 'ALL' ? 'active' : ''}" onclick="selectBillingMonth('ALL')">📚 Toute la saison</button>`;
             months.forEach(m => {
@@ -1811,20 +1868,22 @@
             });
             pillsBar.innerHTML = pillsHtml;
 
-            // 2. Calcul des heures et factures pour le mois actif
             const taux = parseFloat(scolaireDB.tauxHoraireRomain) || 30;
             const listMonth = activeBillingMonth === 'ALL'
                 ? scolaireDB.interventions
                 : scolaireDB.interventions.filter(i => (i.date || '').startsWith(activeBillingMonth));
 
             const calcSchool = (schoolMatch) => {
-                const sub = listMonth.filter(i => (i.ecole || '').toLowerCase().includes(schoolMatch));
-                const hPrev = sub.reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
-                const hDone = sub.filter(i => i.statut === 'Validé').reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
-                const sDone = sub.filter(i => i.statut === 'Validé').length;
+                const subAll = listMonth.filter(i => (i.ecole || '').toLowerCase().includes(schoolMatch));
+                const subActives = subAll.filter(i => !isStatutReporte(i.statut));
+                const seancesReportees = subAll.length - subActives.length;
+                const hPrev = subActives.reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
+                const hDone = subActives.filter(i => i.statut === 'Validé').reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
+                const sDone = subActives.filter(i => i.statut === 'Validé').length;
                 return {
-                    seancesTotal: sub.length,
+                    seancesTotal: subActives.length,
                     seancesDone: sDone,
+                    seancesReportees,
                     hPrev,
                     hDone,
                     factureDone: hDone * taux,
@@ -1835,8 +1894,10 @@
             const dornes = calcSchool('dornes');
             const chantenay = calcSchool('chantenay');
 
-            const totalHDone = listMonth.filter(i => i.statut === 'Validé').reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
-            const totalHPrev = listMonth.reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
+            const activesMonth = listMonth.filter(i => !isStatutReporte(i.statut));
+            const totalReportees = listMonth.length - activesMonth.length;
+            const totalHDone = activesMonth.filter(i => i.statut === 'Validé').reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
+            const totalHPrev = activesMonth.reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
             const totalFactureDone = totalHDone * taux;
             const totalFacturePrev = totalHPrev * taux;
 
@@ -1854,7 +1915,7 @@
                         <div class="invoice-hours-detail">${dornes.hDone}h validées <span style="font-weight:400; color:var(--gris-moyen);">/ ${dornes.hPrev}h prévues</span></div>
                     </div>
                     <div class="invoice-box-sub">
-                        <span>${dornes.seancesDone} / ${dornes.seancesTotal} séances validées</span>
+                        <span>${dornes.seancesDone} / ${dornes.seancesTotal} séances validées${dornes.seancesReportees > 0 ? ` • <strong>${dornes.seancesReportees} rep.</strong>` : ''}</span>
                         <span>Si 100% validé : <strong>${dornes.facturePrev.toFixed(2)} €</strong></span>
                     </div>
                 </div>
@@ -1870,7 +1931,7 @@
                         <div class="invoice-hours-detail">${chantenay.hDone}h validées <span style="font-weight:400; color:var(--gris-moyen);">/ ${chantenay.hPrev}h prévues</span></div>
                     </div>
                     <div class="invoice-box-sub">
-                        <span>${chantenay.seancesDone} / ${chantenay.seancesTotal} séances validées</span>
+                        <span>${chantenay.seancesDone} / ${chantenay.seancesTotal} séances validées${chantenay.seancesReportees > 0 ? ` • <strong>${chantenay.seancesReportees} rep.</strong>` : ''}</span>
                         <span>Si 100% validé : <strong>${chantenay.facturePrev.toFixed(2)} €</strong></span>
                     </div>
                 </div>
@@ -1886,7 +1947,7 @@
                         <div class="invoice-hours-detail" style="color:#FFF;">${totalHDone}h validées <span style="font-weight:400; color:#9CA3AF;">/ ${totalHPrev}h</span></div>
                     </div>
                     <div class="invoice-box-sub">
-                        <span>Base : ${taux.toFixed(2)} € / heure</span>
+                        <span>Base : ${taux.toFixed(2)} € / h${totalReportees > 0 ? ` • ${totalReportees} report(s)` : ''}</span>
                         <span>Prévisionnel complet : <strong style="color:#FFF;">${totalFacturePrev.toFixed(2)} €</strong></span>
                     </div>
                 </div>
@@ -1896,15 +1957,15 @@
         function validerToutLeMoisActif() {
             const label = formatMonthLabel(activeBillingMonth);
             const cibles = scolaireDB.interventions.filter(i =>
-                (activeBillingMonth === 'ALL' || (i.date || '').startsWith(activeBillingMonth)) && i.statut !== 'Validé'
+                (activeBillingMonth === 'ALL' || (i.date || '').startsWith(activeBillingMonth)) && i.statut === 'Prévu'
             );
             if (cibles.length === 0) {
-                showToast(`Toutes les séances de ${label} sont déjà validées !`);
+                showToast(`Aucune séance "Prévu" restante sur ${label} !`);
                 return;
             }
-            if (confirm(`Passer les ${cibles.length} séances restantes de ${label} en statut "Validé" ?`)) {
+            if (confirm(`Passer les ${cibles.length} séance(s) "Prévu" de ${label} en statut "Validé" ? (Les séances reportées ne seront pas modifiées)`)) {
                 scolaireDB.interventions.forEach(i => {
-                    if (activeBillingMonth === 'ALL' || (i.date || '').startsWith(activeBillingMonth)) {
+                    if ((activeBillingMonth === 'ALL' || (i.date || '').startsWith(activeBillingMonth)) && i.statut === 'Prévu') {
                         i.statut = 'Validé';
                     }
                 });
@@ -1917,17 +1978,19 @@
            CARTES ÉCOLES & FILTRES
            ========================================================================== */
         function getStatsForSchool(ecoleName = '') {
-            const list = ecoleName
+            const listAll = ecoleName
                 ? scolaireDB.interventions.filter(i => i.ecole === ecoleName)
                 : scolaireDB.interventions;
+            const list = listAll.filter(i => !isStatutReporte(i.statut));
+            const repS = listAll.length - list.length;
             const totalS = list.length;
             const doneS = list.filter(i => i.statut === 'Validé').length;
             const totalH = list.reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
             const doneH = list.filter(i => i.statut === 'Validé').reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
-            const classesCount = new Set(list.map(i => i.classe)).size;
+            const classesCount = new Set(listAll.map(i => i.classe)).size;
             const pct = totalS > 0 ? Math.round((doneS / totalS) * 100) : 0;
             const taux = parseFloat(scolaireDB.tauxHoraireRomain) || 30;
-            return { totalS, doneS, totalH, doneH, classesCount, pct, montantDone: doneH * taux, montantTotal: totalH * taux };
+            return { totalS, doneS, repS, totalH, doneH, classesCount, pct, montantDone: doneH * taux, montantTotal: totalH * taux };
         }
 
         function renderSchoolCards() {
@@ -1941,7 +2004,7 @@
                     <div class="school-header">
                         <div>
                             <h3 class="school-title">🥋 Toutes les Écoles</h3>
-                            <div class="school-subtitle">${g.classesCount} classes suivies • Dornes & Chantenay</div>
+                            <div class="school-subtitle">${g.classesCount} classes suivies • Dornes & Chantenay${g.repS > 0 ? ` • ${g.repS} report(s)` : ''}</div>
                         </div>
                         <span class="school-chip">Global (${g.pct}%)</span>
                     </div>
@@ -1956,7 +2019,7 @@
                     <div class="school-header">
                         <div>
                             <h3 class="school-title">🏫 École de Dornes</h3>
-                            <div class="school-subtitle">${d.classesCount} classes (PS à CM2) • Dir. Mme Guipon</div>
+                            <div class="school-subtitle">${d.classesCount} classes (PS à CM2) • Dir. Mme Guipon${d.repS > 0 ? ` • ${d.repS} report(s)` : ''}</div>
                         </div>
                         <span class="school-chip">TER Dornes (${d.pct}%)</span>
                     </div>
@@ -1971,9 +2034,9 @@
                     <div class="school-header">
                         <div>
                             <h3 class="school-title">🏫 Chantenay-St-Imbert</h3>
-                            <div class="school-subtitle">${c.classesCount} classes (Mmes Aubaron & Fayet) • Mme Cristo</div>
+                            <div class="school-subtitle">${c.classesCount} classes (Mmes Aubaron & Fayet) • Mme Cristo${c.repS > 0 ? ` • ${c.repS} report(s)` : ''}</div>
                         </div>
-                        <span class="school-chip">Cycle 14 séances (${c.pct}%)</span>
+                        <span class="school-chip">Cycle ${c.totalS} séances (${c.pct}%)</span>
                     </div>
                     <div class="school-stats-row">
                         <div class="school-big-num">${c.doneH}h <span style="font-size:0.9rem; font-weight:500; color:var(--gris-moyen);">/ ${c.totalH}h</span></div>
@@ -2058,9 +2121,13 @@
                     if (e && item.ecole !== e) return false;
                     if (c && item.classe !== c) return false;
                     if (m && !(item.date || '').startsWith(m)) return false;
-                    if (s && item.statut !== s) return false;
+                    if (s === 'ALL_REPORTES') {
+                        if (!isStatutReporte(item.statut)) return false;
+                    } else if (s && item.statut !== s) {
+                        return false;
+                    }
                     if (q) {
-                        const hay = `${item.ecole} ${item.classe} ${item.prof} ${item.notes || ''} ${item.date}`.toLowerCase();
+                        const hay = `${item.ecole} ${item.classe} ${item.prof} ${item.notes || ''} ${item.date} ${item.statut || ''}`.toLowerCase();
                         if (!hay.includes(q)) return false;
                     }
                     return true;
@@ -2074,16 +2141,22 @@
             const tbody = document.getElementById('interventions-tbody');
             const gridBox = document.getElementById('view-classes-box');
 
-            let hTotal = 0, hDone = 0, sDone = 0;
+            let hTotal = 0, hDone = 0, sDone = 0, sTodo = 0, sRep = 0;
             list.forEach(i => {
                 const h = parseFloat(i.heures) || 0;
-                hTotal += h;
-                if (i.statut === 'Validé') { hDone += h; sDone++; }
+                if (isStatutReporte(i.statut)) {
+                    sRep++;
+                } else {
+                    hTotal += h;
+                    if (i.statut === 'Validé') { hDone += h; sDone++; }
+                    else { sTodo++; }
+                }
             });
 
             document.getElementById('footer-seances-count').textContent = list.length;
             document.getElementById('footer-seances-done').textContent = `${sDone} validées`;
-            document.getElementById('footer-seances-todo').textContent = `${list.length - sDone} prévues`;
+            document.getElementById('footer-seances-todo').textContent = `${sTodo} prévues`;
+            document.getElementById('footer-seances-rep').textContent = sRep > 0 ? ` • ${sRep} reportée(s)` : '';
             document.getElementById('footer-hours-total').textContent = hTotal + 'h';
             document.getElementById('footer-hours-done').textContent = hDone + 'h';
             document.getElementById('footer-amount-done').textContent = (hDone * taux).toFixed(2) + ' €';
@@ -2093,22 +2166,25 @@
                 tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:var(--gris-moyen);">Aucune séance trouvée pour ces filtres.</td></tr>`;
             } else {
                 tbody.innerHTML = list.map(item => {
-                    const isDone = item.statut === 'Validé';
+                    const sm = getStatutMeta(item.statut);
                     const isChantenay = (item.ecole || '').toLowerCase().includes('chantenay');
                     const badgeClass = isChantenay ? 'chantenay' : ((item.ecole || '').toLowerCase().includes('dornes') ? 'dornes' : 'other');
                     const coutSeance = ((parseFloat(item.heures) || 0) * taux).toFixed(2);
+                    const coutHtml = sm.isRep
+                        ? `<span style="text-decoration:line-through; color:var(--gris-clair); font-weight:500;">${coutSeance} €</span><span style="display:block; font-size:0.72rem; color:var(--gris-moyen);">Non facturé</span>`
+                        : `<span style="font-weight:700; color:${sm.isDone ? 'var(--vert)' : 'var(--gris-moyen)'};">${coutSeance} €</span>`;
 
                     return `
-                        <tr onclick="openSessionDrawer(${item.originalIdx})" style="cursor:pointer;">
+                        <tr onclick="openSessionDrawer(${item.originalIdx})" class="${sm.isRep ? 'row-reporte' : ''}" style="cursor:pointer;">
                             <td><strong>${formatDateFr(item.date)}</strong></td>
                             <td><span class="ecole-badge ${badgeClass}">🏫 ${item.ecole}</span></td>
                             <td><span class="classe-tag">${item.classe}</span></td>
-                            <td><strong>${item.heures}h</strong></td>
-                            <td style="font-weight:700; color:${isDone ? 'var(--vert)' : 'var(--gris-moyen)'};">${coutSeance} €</td>
+                            <td><strong style="${sm.isRep ? 'text-decoration:line-through; color:var(--gris-moyen);' : ''}">${item.heures}h</strong></td>
+                            <td>${coutHtml}</td>
                             <td style="color:var(--gris-moyen); font-size:0.83rem;">${item.notes || '-'}</td>
                             <td onclick="event.stopPropagation(); toggleStatutDirect(${item.originalIdx})">
-                                <span class="statut-btn ${isDone ? 'valide' : 'prevu'}" title="Cliquer pour basculer Validé / Prévu">
-                                    ${isDone ? '🟢 Validé' : '🟠 Prévu'}
+                                <span class="statut-btn ${sm.cls}" title="Cliquer pour changer (Prévu → Validé → Reporté Dojo → Reporté École)">
+                                    ${sm.label}
                                 </span>
                             </td>
                             <td style="text-align:right;" onclick="event.stopPropagation();">
@@ -2133,9 +2209,11 @@
             } else {
                 gridBox.innerHTML = gArr.map(g => {
                     const isChantenay = (g.ecole || '').toLowerCase().includes('chantenay');
-                    const doneCount = g.items.filter(i => i.statut === 'Validé').length;
-                    const hDoneClass = g.items.filter(i => i.statut === 'Validé').reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
-                    const hTotalClass = g.items.reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
+                    const activeItems = g.items.filter(i => !isStatutReporte(i.statut));
+                    const repCount = g.items.length - activeItems.length;
+                    const doneCount = activeItems.filter(i => i.statut === 'Validé').length;
+                    const hDoneClass = activeItems.filter(i => i.statut === 'Validé').reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
+                    const hTotalClass = activeItems.reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
                     const montantClass = (hDoneClass * taux).toFixed(2);
 
                     return `
@@ -2143,24 +2221,25 @@
                             <div class="class-card-header">
                                 <div>
                                     <h4 class="class-card-title">🎓 ${g.classe}</h4>
-                                    <div style="margin-top:4px; display:flex; align-items:center; gap:8px;">
+                                    <div style="margin-top:4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                                         <span class="ecole-badge ${isChantenay ? 'chantenay' : 'dornes'}">${g.ecole}</span>
                                         <span style="font-size:0.78rem; font-weight:700; color:var(--vert);">Facturé : ${montantClass} € (${hDoneClass}h/${hTotalClass}h)</span>
+                                        ${repCount > 0 ? `<span style="font-size:0.74rem; font-weight:700; color:var(--violet);">• ${repCount} report(s)</span>` : ''}
                                     </div>
                                 </div>
-                                <span class="classe-tag">${doneCount}/${g.items.length}</span>
+                                <span class="classe-tag">${doneCount}/${activeItems.length}</span>
                             </div>
                             <div class="class-sessions-list">
-                                ${g.items.map((s, idx) => {
-                                    const isDone = s.statut === 'Validé';
+                                ${g.items.map(s => {
+                                    const sm = getStatutMeta(s.statut);
                                     return `
-                                        <div class="class-session-row ${isDone ? 'is-done' : ''}" onclick="openSessionDrawer(${s.originalIdx})">
+                                        <div class="class-session-row ${sm.rowCls}" onclick="openSessionDrawer(${s.originalIdx})">
                                             <div>
-                                                <strong>${formatDateFr(s.date)}</strong> (${s.heures}h)
+                                                <strong style="${sm.isRep ? 'text-decoration:line-through; color:var(--gris-moyen);' : ''}">${formatDateFr(s.date)}</strong> (${s.heures}h)
                                                 <div style="font-size:0.74rem; color:var(--gris-moyen);">${s.notes || ''}</div>
                                             </div>
-                                            <span class="statut-btn ${isDone ? 'valide' : 'prevu'}" onclick="event.stopPropagation(); toggleStatutDirect(${s.originalIdx})">
-                                                ${isDone ? '🟢 Validé' : '🟠 Prévu'}
+                                            <span class="statut-btn ${sm.cls}" onclick="event.stopPropagation(); toggleStatutDirect(${s.originalIdx})" title="Cliquer pour changer (Prévu → Validé → Reporté Dojo → Reporté École)">
+                                                ${sm.label}
                                             </span>
                                         </div>
                                     `;
@@ -2175,7 +2254,8 @@
         function toggleStatutDirect(index) {
             const item = scolaireDB.interventions[index];
             if (!item) return;
-            item.statut = item.statut === 'Validé' ? 'Prévu' : 'Validé';
+            const curIdx = STATUT_ORDER.indexOf(item.statut);
+            item.statut = STATUT_ORDER[(curIdx + 1) % STATUT_ORDER.length];
             saveScolaireData(true);
             refreshAll();
             showToast(`${item.ecole} (${item.classe}) — ${formatDateFr(item.date)} : ${item.statut}`);
@@ -2193,7 +2273,7 @@
             let grandChantH = 0, grandChantPrevH = 0;
 
             sumTbody.innerHTML = months.map(m => {
-                const sub = scolaireDB.interventions.filter(i => (i.date || '').startsWith(m));
+                const sub = scolaireDB.interventions.filter(i => (i.date || '').startsWith(m) && !isStatutReporte(i.statut));
                 const dSub = sub.filter(i => (i.ecole || '').toLowerCase().includes('dornes'));
                 const cSub = sub.filter(i => (i.ecole || '').toLowerCase().includes('chantenay'));
 
@@ -2288,7 +2368,7 @@
                 document.getElementById('f-date').value = s.date;
                 document.getElementById('f-heures').value = s.heures;
                 document.getElementById('f-prof').value = s.prof || 'Romain';
-                document.getElementById('f-statut').value = s.statut || 'Prévu';
+                document.getElementById('f-statut').value = STATUT_ORDER.includes(s.statut) ? s.statut : 'Prévu';
                 document.getElementById('f-notes').value = s.notes || '';
                 delBtn.style.display = 'inline-flex';
             } else {
@@ -2528,27 +2608,33 @@
             const mois = document.getElementById('filter-mois').value;
             const perimetre = `${ecole}${mois ? ' — ' + formatMonthLabel(mois) : ''}`;
 
-            const doneS = list.filter(i => i.statut === 'Validé').length;
-            const doneH = list.filter(i => i.statut === 'Validé').reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
-            const totH = list.reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
+            const actives = list.filter(i => !isStatutReporte(i.statut));
+            const repCount = list.length - actives.length;
+            const doneS = actives.filter(i => i.statut === 'Validé').length;
+            const doneH = actives.filter(i => i.statut === 'Validé').reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
+            const totH = actives.reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
 
             document.getElementById('print-date-edition').textContent = "Édité le " + new Date().toLocaleDateString('fr-FR');
             document.getElementById('print-perimetre').textContent = perimetre;
-            document.getElementById('print-seances').textContent = `${doneS} validées / ${list.length}`;
+            document.getElementById('print-seances').textContent = `${doneS} validées / ${actives.length}${repCount > 0 ? ` (${repCount} reportée(s))` : ''}`;
             document.getElementById('print-heures').textContent = `${doneH}h validées (sur ${totH}h)`;
             document.getElementById('print-montant').textContent = `${(doneH * taux).toFixed(2)} €`;
 
-            document.getElementById('print-tbody').innerHTML = list.map(i => `
-                <tr>
-                    <td><strong>${formatDateFr(i.date)}</strong></td>
-                    <td>${i.ecole}</td>
-                    <td>${i.classe}</td>
-                    <td>${i.heures}h</td>
-                    <td>${((parseFloat(i.heures) || 0) * taux).toFixed(2)} €</td>
-                    <td><strong>${i.statut}</strong></td>
-                    <td>${i.notes || '-'}</td>
-                </tr>
-            `).join('');
+            document.getElementById('print-tbody').innerHTML = list.map(i => {
+                const isRep = isStatutReporte(i.statut);
+                const montantTxt = isRep ? '0,00 € (Reporté)' : `${((parseFloat(i.heures) || 0) * taux).toFixed(2)} €`;
+                return `
+                    <tr style="${isRep ? 'color:#64748B; background:#F8FAFC;' : ''}">
+                        <td><strong>${formatDateFr(i.date)}</strong></td>
+                        <td>${i.ecole}</td>
+                        <td>${i.classe}</td>
+                        <td>${isRep ? '0h' : i.heures + 'h'}</td>
+                        <td>${montantTxt}</td>
+                        <td><strong>${i.statut}</strong></td>
+                        <td>${i.notes || '-'}</td>
+                    </tr>
+                `;
+            }).join('');
 
             window.print();
         }
