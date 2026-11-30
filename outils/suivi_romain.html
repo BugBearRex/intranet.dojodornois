@@ -164,7 +164,7 @@
         }
 
         .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
-        .toast { color: white; padding: 12px 18px; border-radius: 10px; font-family: 'Fredoka', sans-serif; font-size: 13px; box-shadow: 0 8px 25px rgba(0,0,0,0.2); background: #1E293B; border-left: 4px solid #10B981; }
+        .toast { color: white; padding: 12px 18px; border-radius: 10px; font-family: 'Fredoka', sans-serif; font-size: 13px; box-shadow: 0 8px 25px rgba(0,0,0,0.2); background: #1E293B; border-left: 4px solid #10B981; pointer-events: auto; }
         .toast.error { background: #7F1D1D; border-left-color: #EF4444; }
 
         /* ZONE IMPRESSION DÉDIÉE */
@@ -226,11 +226,11 @@
                     </select>
                 </div>
 
-                <button onclick="ouvrirModalAjoutSeance()" class="px-3 py-2 bg-[#1A1A1A] hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+                <button type="button" onclick="ouvrirModalAjoutSeance()" class="px-3 py-2 bg-[#1A1A1A] hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
                     <i class="fa-solid fa-plus text-rose-400"></i> + Séance / Stage
                 </button>
 
-                <button onclick="syncAllToSupabase(false)" class="px-3.5 py-2 bg-[#2ECC71] hover:bg-emerald-600 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+                <button type="button" onclick="syncAllToSupabase(false)" class="px-3.5 py-2 bg-[#2ECC71] hover:bg-emerald-600 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
                     <i class="fa-solid fa-cloud-arrow-up"></i> Sync Supabase
                 </button>
             </div>
@@ -238,23 +238,23 @@
 
         <!-- BARRE D'ONGLETS DE PILOTAGE -->
         <nav class="bg-white border-b border-slate-200 px-6 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0">
-            <button onclick="switchMainTab('pointage')" id="tab-btn-pointage" class="nav-tab-btn active">
+            <button type="button" onclick="switchMainTab('pointage')" id="tab-btn-pointage" class="nav-tab-btn active">
                 <i class="fa-solid fa-calendar-check"></i> 1. Pointage & Suivi des Heures
             </button>
-            <button onclick="switchMainTab('releve')" id="tab-btn-releve" class="nav-tab-btn">
+            <button type="button" onclick="switchMainTab('releve')" id="tab-btn-releve" class="nav-tab-btn">
                 <i class="fa-solid fa-file-invoice-dollar"></i> 2. Éditeur Relevé de Prestation (1 500 €)
                 <span id="badge-absences-releve" class="hidden bg-rose-100 text-[#C41E3A] px-1.5 py-0.2 rounded-full text-[10px] font-bold">0 abs.</span>
             </button>
-            <button onclick="switchMainTab('ter')" id="tab-btn-ter" class="nav-tab-btn">
+            <button type="button" onclick="switchMainTab('ter')" id="tab-btn-ter" class="nav-tab-btn">
                 <i class="fa-solid fa-school"></i> 3. TER, Écoles & Frais Km (Hors Forfait)
             </button>
-            <button onclick="switchMainTab('reunions')" id="tab-btn-reunions" class="nav-tab-btn">
+            <button type="button" onclick="switchMainTab('reunions')" id="tab-btn-reunions" class="nav-tab-btn">
                 <i class="fa-solid fa-handshake"></i> 4. Réunions (Quota 2/Trim.) & Missions
             </button>
-            <button onclick="switchMainTab('bilan')" id="tab-btn-bilan" class="nav-tab-btn">
+            <button type="button" onclick="switchMainTab('bilan')" id="tab-btn-bilan" class="nav-tab-btn">
                 <i class="fa-solid fa-chart-pie"></i> 5. Bilan Annuel 500h & Simulateur Salariat
             </button>
-            <button onclick="switchMainTab('convention')" id="tab-btn-convention" class="nav-tab-btn">
+            <button type="button" onclick="switchMainTab('convention')" id="tab-btn-convention" class="nav-tab-btn">
                 <i class="fa-solid fa-scale-balanced"></i> 6. Cadre Convention 2026-2027
             </button>
         </nav>
@@ -312,7 +312,7 @@
                                 <span class="text-[10px] text-slate-400">Base 1 500 €</span>
                             </div>
                         </div>
-                        <button onclick="transfererPointageVersReleve()" class="mt-2 w-full py-1.5 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-lg text-[11px] font-fredoka font-bold transition flex items-center justify-center gap-1.5 shadow">
+                        <button type="button" onclick="transfererPointageVersReleve()" class="mt-2 w-full py-1.5 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-lg text-[11px] font-fredoka font-bold transition flex items-center justify-center gap-1.5 shadow">
                             <i class="fa-solid fa-bolt"></i> Générer le Relevé Financier →
                         </button>
                     </div>
@@ -339,16 +339,16 @@
                     </div>
 
                     <div class="flex items-center gap-2 flex-wrap">
-                        <button onclick="validateAllMonth('done')" class="px-3 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-bold transition">
+                        <button type="button" onclick="validateAllMonth('done')" class="px-3 py-1.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-xl text-xs font-bold transition">
                             <i class="fa-solid fa-check-double"></i> Tout pointer Réalisé (Hors vac.)
                         </button>
-                        <button onclick="markVacationsAutoMonth()" class="px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl text-xs font-bold transition" title="Marquer automatiquement les semaines de vacances scolaires Zone A en Trêve lissée">
+                        <button type="button" onclick="markVacationsAutoMonth()" class="px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl text-xs font-bold transition" title="Marquer automatiquement les semaines de vacances scolaires Zone A en Trêve lissée">
                             <i class="fa-solid fa-umbrella-beach"></i> Marquer Vacances Zone A
                         </button>
-                        <button onclick="validateAllMonth('pending')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                        <button type="button" onclick="validateAllMonth('pending')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
                             <i class="fa-solid fa-rotate-left"></i> Réinitialiser le mois
                         </button>
-                        <button onclick="imprimerReleveHeuresA4()" class="px-3.5 py-1.5 bg-[#1A1A1A] hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                        <button type="button" onclick="imprimerReleveHeuresA4()" class="px-3.5 py-1.5 bg-[#1A1A1A] hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
                             <i class="fa-solid fa-print text-rose-400"></i> 🖨️ Imprimer Pointage Heures (A4)
                         </button>
                     </div>
@@ -417,10 +417,10 @@
                                 <input type="text" id="adj-reason" placeholder="Ex: Journée du 29/08 validée CoDir" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs">
                             </div>
                             <div class="md:col-span-1 flex gap-1">
-                                <button onclick="addAdjustment()" id="btn-save-adj" class="w-full py-2 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-lg text-xs font-bold transition shadow-sm" title="Enregistrer">
+                                <button type="button" onclick="addAdjustment()" id="btn-save-adj" class="w-full py-2 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-lg text-xs font-bold transition shadow-sm" title="Enregistrer">
                                     + Ajouter
                                 </button>
-                                <button onclick="cancelEditAdjustment()" id="btn-cancel-adj" class="hidden px-2 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-bold" title="Annuler la modification">
+                                <button type="button" onclick="cancelEditAdjustment()" id="btn-cancel-adj" class="hidden px-2 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-bold" title="Annuler la modification">
                                     ✕
                                 </button>
                             </div>
@@ -463,10 +463,10 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
-                        <button onclick="synchroniserReleveDepuisPointage()" class="px-4 py-2 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition">
+                        <button type="button" onclick="synchroniserReleveDepuisPointage()" class="px-4 py-2 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm transition">
                             <i class="fa-solid fa-arrows-rotate"></i> Actualiser avec le Pointage du Mois (1 500 € - Absences)
                         </button>
-                        <button onclick="archiverReleveMoisCourant()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition" title="Mémoriser ce relevé dans le bilan annuel de la saison">
+                        <button type="button" onclick="archiverReleveMoisCourant()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition" title="Mémoriser ce relevé dans le bilan annuel de la saison">
                             <i class="fa-solid fa-box-archive"></i> Valider & Archiver ce Mois
                         </button>
                     </div>
@@ -481,7 +481,7 @@
                         <div class="bg-rose-50/60 border border-dashed border-[#C41E3A] rounded-xl p-3.5 space-y-2.5">
                             <div class="font-fredoka text-xs font-bold text-[#C41E3A] uppercase flex items-center justify-between">
                                 <span><i class="fa-solid fa-stamp"></i> Tampons & Signatures Officiels (Mémorisés)</span>
-                                <button onclick="effacerTampons()" class="text-[10px] text-slate-500 hover:text-rose-700 underline">Réinitialiser</button>
+                                <button type="button" onclick="effacerTampons()" class="text-[10px] text-slate-500 hover:text-rose-700 underline">Réinitialiser</button>
                             </div>
                             <div class="grid grid-cols-3 gap-2 text-[11px]">
                                 <div class="bg-white p-2 rounded-lg border border-slate-200">
@@ -594,10 +594,10 @@
 
                             <!-- Boutons d'Impression A4 -->
                             <div class="pt-3 border-t border-slate-200 flex flex-wrap gap-2">
-                                <button onclick="imprimerReleveFinancierA4()" class="flex-1 py-2.5 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-xl text-xs font-fredoka font-bold uppercase tracking-wide shadow-sm flex items-center justify-center gap-2">
+                                <button type="button" onclick="imprimerReleveFinancierA4()" class="flex-1 py-2.5 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-xl text-xs font-fredoka font-bold uppercase tracking-wide shadow-sm flex items-center justify-center gap-2">
                                     <i class="fa-solid fa-print"></i> 🖨️ Imprimer Relevé Financier (A4)
                                 </button>
-                                <button onclick="imprimerPackCompletMensuelA4()" class="px-3.5 py-2.5 bg-[#1A1A1A] hover:bg-slate-800 text-white rounded-xl text-xs font-fredoka font-bold flex items-center justify-center gap-1.5 shadow-sm" title="Imprimer le Relevé Financier en Page 1 + le Détail complet des Heures en Page 2">
+                                <button type="button" onclick="imprimerPackCompletMensuelA4()" class="px-3.5 py-2.5 bg-[#1A1A1A] hover:bg-slate-800 text-white rounded-xl text-xs font-fredoka font-bold flex items-center justify-center gap-1.5 shadow-sm" title="Imprimer le Relevé Financier en Page 1 + le Détail complet des Heures en Page 2">
                                     <i class="fa-solid fa-layer-group text-rose-400"></i> Pack 2 Pages (Financier + Heures)
                                 </button>
                             </div>
@@ -632,7 +632,7 @@
                         </div>
                         <p class="text-xs text-slate-500 mt-0.5">Conformément à la convention 2026-2027, les cycles scolaires (TER Dornes, Lucenay, Cossaye, Chantenay-St-Imbert) et frais km validés en CoDir (0,35 €/km) sont facturés à part du forfait mensuel de 1 500 €.</p>
                     </div>
-                    <button onclick="imprimerReleveTerEtFraisA4()" class="px-4 py-2 bg-[#1A1A1A] hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm">
+                    <button type="button" onclick="imprimerReleveTerEtFraisA4()" class="px-4 py-2 bg-[#1A1A1A] hover:bg-slate-800 text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm">
                         <i class="fa-solid fa-print text-rose-400"></i> 🖨️ Imprimer Relevé TER / Frais Séparé (A4)
                     </button>
                 </div>
@@ -672,7 +672,7 @@
                             <input type="number" step="0.01" id="ter-total" value="60.00" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono-num font-bold text-[#C41E3A]">
                         </div>
                         <div class="md:col-span-2">
-                            <button onclick="addTerEntry()" class="w-full py-2 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-lg text-xs font-bold transition shadow-sm">
+                            <button type="button" onclick="addTerEntry()" class="w-full py-2 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-lg text-xs font-bold transition shadow-sm">
                                 + Ajouter
                             </button>
                         </div>
@@ -749,7 +749,7 @@
                             <input type="text" id="reu-title" placeholder="Ex: Point rentrée, planning stages & AG" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs">
                         </div>
                         <div class="md:col-span-2">
-                            <button onclick="addReunionEntry()" class="w-full py-2 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-lg text-xs font-bold transition">
+                            <button type="button" onclick="addReunionEntry()" class="w-full py-2 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-lg text-xs font-bold transition">
                                 + Enregistrer Réunion
                             </button>
                         </div>
@@ -787,7 +787,7 @@
 
                     <div class="flex gap-2 pt-2">
                         <input type="text" id="new-mission-input" placeholder="Ajouter un point de suivi pour Romain (ex: Envoyer dates stage Hiver avant le 15/01)..." class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-xs" onkeydown="if(event.key==='Enter') addRomainMission()">
-                        <button onclick="addRomainMission()" class="px-4 py-2 bg-[#1A1A1A] hover:bg-[#C41E3A] text-white rounded-xl text-xs font-bold transition">+ Ajouter</button>
+                        <button type="button" onclick="addRomainMission()" class="px-4 py-2 bg-[#1A1A1A] hover:bg-[#C41E3A] text-white rounded-xl text-xs font-bold transition">+ Ajouter</button>
                     </div>
                 </div>
             </section>
@@ -806,7 +806,7 @@
                             </h2>
                             <p class="text-xs text-slate-500">Suivi mois par mois du forfait de 1 500 €, des heures réellement pointées, des déductions d'absences et du coût global pour le Dojo Dornois.</p>
                         </div>
-                        <button onclick="imprimerBilanAnnuelA4Paysage()" class="px-4 py-2 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm">
+                        <button type="button" onclick="imprimerBilanAnnuelA4Paysage()" class="px-4 py-2 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm">
                             <i class="fa-solid fa-print"></i> 🖨️ Imprimer Bilan Annuel (A4 Paysage)
                         </button>
                     </div>
@@ -865,9 +865,9 @@
                                 <label class="block text-[11px] font-bold text-slate-600 mb-1">Taux horaire Brut (€/h — CCNS Gr. 3/4)</label>
                                 <input type="number" step="0.1" id="sim-hourly-brut" value="14.20" oninput="runSalariatSimulation()" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold">
                                 <div class="flex gap-1 mt-1">
-                                    <button onclick="document.getElementById('sim-hourly-brut').value='13.44';runSalariatSimulation();" class="px-2 py-0.5 bg-slate-200 rounded text-[10px] font-bold">Plancher Gr.3 (13,44€)</button>
-                                    <button onclick="document.getElementById('sim-hourly-brut').value='14.50';runSalariatSimulation();" class="px-2 py-0.5 bg-slate-200 rounded text-[10px] font-bold">Gr.4 (14,50€)</button>
-                                    <button onclick="document.getElementById('sim-hourly-brut').value='20.28';runSalariatSimulation();" class="px-2 py-0.5 bg-rose-100 text-[#C41E3A] rounded text-[10px] font-bold">Cible 1200€ Net</button>
+                                    <button type="button" onclick="document.getElementById('sim-hourly-brut').value='13.44';runSalariatSimulation();" class="px-2 py-0.5 bg-slate-200 rounded text-[10px] font-bold">Plancher Gr.3 (13,44€)</button>
+                                    <button type="button" onclick="document.getElementById('sim-hourly-brut').value='14.50';runSalariatSimulation();" class="px-2 py-0.5 bg-slate-200 rounded text-[10px] font-bold">Gr.4 (14,50€)</button>
+                                    <button type="button" onclick="document.getElementById('sim-hourly-brut').value='20.28';runSalariatSimulation();" class="px-2 py-0.5 bg-rose-100 text-[#C41E3A] rounded text-[10px] font-bold">Cible 1200€ Net</button>
                                 </div>
                             </div>
                             <div>
@@ -959,7 +959,7 @@
         <div class="modal-box">
             <div class="bg-[#1A1A1A] text-white px-5 py-3.5 flex items-center justify-between">
                 <h3 class="font-fredoka text-sm font-bold uppercase">➕ Ajouter une séance ponctuelle / Stage / Coaching</h3>
-                <button onclick="fermerModalAjoutSeance()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="fermerModalAjoutSeance()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="p-5 space-y-3 text-xs">
                 <div>
@@ -981,8 +981,8 @@
                     </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                    <button onclick="fermerModalAjoutSeance()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 rounded-xl font-bold">Annuler</button>
-                    <button onclick="validerAjoutSeance()" class="px-4 py-2 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-xl font-bold">Enregistrer</button>
+                    <button type="button" onclick="fermerModalAjoutSeance()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 rounded-xl font-bold">Annuler</button>
+                    <button type="button" onclick="validerAjoutSeance()" class="px-4 py-2 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-xl font-bold">Enregistrer</button>
                 </div>
             </div>
         </div>
@@ -993,7 +993,7 @@
         <div class="modal-box">
             <div class="bg-[#1A1A1A] text-white px-5 py-3.5 flex items-center justify-between">
                 <h3 class="font-fredoka text-sm font-bold uppercase">✏️ Modifier la séance</h3>
-                <button onclick="fermerModalEditSeance()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="fermerModalEditSeance()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="p-5 space-y-3 text-xs">
                 <input type="hidden" id="m-edit-key">
@@ -1012,30 +1012,30 @@
                     </div>
                 </div>
                 <div class="flex justify-between items-center pt-3 border-t border-slate-100">
-                    <button onclick="supprimerSeanceActive()" class="px-3 py-2 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-xl font-bold flex items-center gap-1">
+                    <button type="button" onclick="supprimerSeanceActive()" class="px-3 py-2 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-xl font-bold flex items-center gap-1">
                         <i class="fa-solid fa-trash"></i> Retirer de ce jour
                     </button>
                     <div class="flex gap-2">
-                        <button onclick="fermerModalEditSeance()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 rounded-xl font-bold">Annuler</button>
-                        <button onclick="validerEditSeance()" class="px-4 py-2 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-xl font-bold">Enregistrer</button>
+                        <button type="button" onclick="fermerModalEditSeance()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 rounded-xl font-bold">Annuler</button>
+                        <button type="button" onclick="validerEditSeance()" class="px-4 py-2 bg-[#C41E3A] hover:bg-[#A3182E] text-white rounded-xl font-bold">Enregistrer</button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- SIDEBAR UNIFIÉE DU DOJO DORNOIS -->
-    <script src="../js/sidebar.js"></script>
     <script>
         /* ========================================================================= */
         /* CONFIGURATION SUPABASE & COMPATIBILITÉ TOTALE AVEC LES 2 TABLES EXISTANTES */
         /* ========================================================================= */
-        const supabaseUrl = 'https://tumrbyxfnkqobyfzucax.supabase.co';
-        const supabaseKey = 'sb_publishable_mmpD1yytpJEEJ7FV3oTwzA_Sa55Jf_8';
-        const sbClient = supabase.createClient(supabaseUrl, supabaseKey);
+        const ROMAIN_SB_URL = 'https://tumrbyxfnkqobyfzucax.supabase.co';
+        const ROMAIN_SB_KEY = 'sb_publishable_mmpD1yytpJEEJ7FV3oTwzA_Sa55Jf_8';
+        const romainSbClient = (window.supabase && typeof window.supabase.createClient === 'function')
+            ? window.supabase.createClient(ROMAIN_SB_URL, ROMAIN_SB_KEY)
+            : null;
         const TABLE_HEURES = 'heures_romain';
         const TABLE_SUIVI  = 'suivi_romain';
-        const LOGO_URL = 'https://dojodornois.fr/public/10057/upload/files/base-de-donnees/logo-dojo-dornois-transparent-contour-blanc_2.png';
+        const ROMAIN_LOGO_URL = 'https://dojodornois.fr/public/10057/upload/files/base-de-donnees/logo-dojo-dornois-transparent-contour-blanc_2.png';
 
         const MONTHS_CONFIG = [
             { key: "2026-09", label: "Septembre 2026", short: "SEP", lastDay: "30/09/2026", q: "T1" },
@@ -1074,11 +1074,11 @@
 
         // VACANCES ZONE A (2026 - 2027)
         const vacationRanges = [
-            { start: "2026-10-17", end: "2026-11-02", name: "Vacances de la Toussaint" }, 
-            { start: "2026-12-19", end: "2027-01-04", name: "Vacances de Noël" }, 
-            { start: "2027-02-06", end: "2027-02-22", name: "Vacances d'Hiver" }, 
-            { start: "2027-04-10", end: "2027-04-26", name: "Vacances de Printemps" }, 
-            { start: "2027-07-03", end: "2027-09-01", name: "Vacances d'Été" }  
+            { start: "2026-10-17", end: "2026-11-02", name: "Vacances de la Toussaint" },
+            { start: "2026-12-19", end: "2027-01-04", name: "Vacances de Noël" },
+            { start: "2027-02-06", end: "2027-02-22", name: "Vacances d'Hiver" },
+            { start: "2027-04-10", end: "2027-04-26", name: "Vacances de Printemps" },
+            { start: "2027-07-03", end: "2027-09-01", name: "Vacances d'Été" }
         ];
 
         let activeTab = 'pointage';
@@ -1086,13 +1086,13 @@
 
         // État global unifié
         let romainData = {
-            checkState: {},         // { [date_courseId]: 'done' | 'cancelled' | 'vacation' | 'pending' }
+            checkState: {},
             adjustments: [
                 { id: 901, month: "2026-09", type: "plus_billable", hours: 5.5, rate: 25.00, amount: 137.50, reason: "Journée du 29/08 validée CoDir" }
             ],
-            customSessions: [],     // [{ id, date, name, time, duration }]
-            sessionOverrides: {},   // { [date_courseId]: { name, time, duration, deleted } }
-            monthlyStatements: {},  // { [monthKey]: { ref, periode, dateEdition, modeRemun, tauxRef, observations, reglement, statut, lignes: [] } }
+            customSessions: [],
+            sessionOverrides: {},
+            monthlyStatements: {},
             terEntries: [
                 { id: 101, date: "2026-09-30", cat: "TER_DORNES", desc: "Interventions TER / Écoles — Septembre 2026 (Facture séparée)", qty: 1, rate: 322.25, total: 322.25, paid: true }
             ],
@@ -1118,6 +1118,43 @@
             { type: 'ajout', desc: 'Forfait Mensuel Fixe Tout Inclus (Cours réguliers, stages vacances, compétitions & 2 réunions/trimestre)', montant: 1500.00 }
         ];
 
+        function safeLocalSet(key, value) {
+            try {
+                localStorage.setItem(key, value);
+                return true;
+            } catch (e) {
+                console.warn(`Cache local plein pour ${key} (ignoré, synchronisation Supabase prioritaire) :`, e);
+                return false;
+            }
+        }
+
+        function sanitizeRomainData() {
+            if (!romainData || typeof romainData !== 'object') romainData = {};
+            if (!romainData.checkState || typeof romainData.checkState !== 'object' || Array.isArray(romainData.checkState)) {
+                romainData.checkState = {};
+            }
+            if (!romainData.sessionOverrides || typeof romainData.sessionOverrides !== 'object' || Array.isArray(romainData.sessionOverrides)) {
+                romainData.sessionOverrides = {};
+            }
+            if (!romainData.monthlyStatements || typeof romainData.monthlyStatements !== 'object' || Array.isArray(romainData.monthlyStatements)) {
+                romainData.monthlyStatements = {};
+            }
+            if (!Array.isArray(romainData.adjustments)) romainData.adjustments = [];
+            if (!Array.isArray(romainData.customSessions)) romainData.customSessions = [];
+            if (!Array.isArray(romainData.terEntries)) romainData.terEntries = [];
+            if (!Array.isArray(romainData.reunions)) romainData.reunions = [];
+            if (!Array.isArray(romainData.missions)) romainData.missions = [];
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function isVacationDate(dateStr) {
             return vacationRanges.some(r => dateStr >= r.start && dateStr <= r.end);
         }
@@ -1136,6 +1173,15 @@
 
         function getMonthMeta(mKey) {
             return MONTHS_CONFIG.find(m => m.key === mKey) || MONTHS_CONFIG[1];
+        }
+
+        function getISOWeekInfo(d) {
+            const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+            date.setUTCDate(date.getUTCDate() + 4 - (date.getUTCDay() || 7));
+            const isoYear = date.getUTCFullYear();
+            const yearStart = new Date(Date.UTC(isoYear, 0, 1));
+            const weekNum = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+            return { isoYear, weekNum, weekKey: `${isoYear}-S${weekNum}` };
         }
 
         /* ========================================================================= */
@@ -1165,14 +1211,14 @@
         }
 
         function onGlobalMonthChange(newMonthKey) {
-            // Sauvegarder d'abord l'état courant du relevé du mois précédent
             saveCurrentStatementToMonthMemory(currentMonthKey);
             currentMonthKey = newMonthKey;
-            document.getElementById('adj-month').value = newMonthKey;
+            const adjMonthEl = document.getElementById('adj-month');
+            if (adjMonthEl) adjMonthEl.value = newMonthKey;
 
-            // Charger ou initialiser le relevé pour le nouveau mois sélectionné
-            loadStatementFromMonthMemory(newMonthKey);
+            // Afficher immédiatement les semaines du nouveau mois
             renderPointage();
+            loadStatementFromMonthMemory(newMonthKey, true);
             updateReleveBridgeBanner();
             if (activeTab === 'bilan') renderAnnualBilanTable();
         }
@@ -1181,6 +1227,7 @@
         /* ONGLET 1 : LOGIQUE DU POINTAGE HEBDOMADAIRE DES HEURES                    */
         /* ========================================================================= */
         function getCoursesForDay(dateStr) {
+            sanitizeRomainData();
             const dateObj = new Date(dateStr + "T00:00:00");
             const dayOfWeek = dateObj.getDay();
             let courses = [];
@@ -1188,7 +1235,7 @@
             const defaultCourses = defaultScheduleWeekly.filter(c => c.day === dayOfWeek);
             defaultCourses.forEach(c => {
                 const key = `${dateStr}_${c.id}`;
-                const override = romainData.sessionOverrides ? romainData.sessionOverrides[key] : null;
+                const override = romainData.sessionOverrides[key];
                 if (override && override.deleted) return;
 
                 courses.push({
@@ -1202,7 +1249,7 @@
                 });
             });
 
-            (romainData.customSessions || []).filter(cs => cs.date === dateStr).forEach(cs => {
+            romainData.customSessions.filter(cs => cs && cs.date === dateStr).forEach(cs => {
                 courses.push({
                     id: cs.id,
                     isCustom: true,
@@ -1210,15 +1257,15 @@
                     dateStr: dateStr,
                     name: cs.name,
                     time: cs.time,
-                    duration: parseFloat(cs.duration)
+                    duration: parseFloat(cs.duration) || 0
                 });
             });
 
             return courses;
         }
 
-        // Calcule toutes les statistiques horaires et financières d'un mois donné
         function computeMonthStats(monthKey) {
+            sanitizeRomainData();
             const [year, month] = monthKey.split('-').map(Number);
             const daysInMonth = new Date(year, month, 0).getDate();
             const tauxRef = parseFloat(document.getElementById('taux_horaire_ref')?.value) || 30.0;
@@ -1238,7 +1285,7 @@
                 courses.forEach(c => {
                     totalSessionsCount++;
                     plannedHours += c.duration;
-                    const status = (romainData.checkState && romainData.checkState[c.key]) || 'pending';
+                    const status = romainData.checkState[c.key] || 'pending';
 
                     if (status === 'done' || status === true) {
                         doneHours += c.duration;
@@ -1258,8 +1305,7 @@
                 });
             }
 
-            // Ajustements & Suppléments du mois (Tarif libre €/h ou Montant fixe €)
-            const monthAdjs = (romainData.adjustments || []).filter(a => a.month === monthKey);
+            const monthAdjs = romainData.adjustments.filter(a => a && a.month === monthKey);
             let adjDoneHours = 0;
             let adjAbsentHours = 0;
             let adjBillableExtraEuro = 0;
@@ -1271,10 +1317,7 @@
                 const r = (a.rate !== undefined && a.rate !== null && a.rate !== '') ? parseFloat(a.rate) : tauxRef;
                 const amt = (a.amount !== undefined && a.amount !== null && a.amount !== '') ? parseFloat(a.amount) : (h * r);
 
-                if (a.type === 'minus') {
-                    adjAbsentHours += h;
-                    adjCustomDeductionEuro += amt;
-                } else if (a.type === 'minus_custom') {
+                if (a.type === 'minus' || a.type === 'minus_custom') {
                     adjAbsentHours += h;
                     adjCustomDeductionEuro += amt;
                 } else if (a.type === 'plus_billable' || a.type === 'plus_custom') {
@@ -1282,7 +1325,6 @@
                     adjBillableHours += h;
                     adjBillableExtraEuro += amt;
                 } else {
-                    // plus_forfait ou ancien 'plus'
                     adjDoneHours += h;
                 }
             });
@@ -1311,14 +1353,52 @@
             };
         }
 
-        function renderPointage() {
-            if (!romainData.checkState || typeof romainData.checkState !== 'object') {
-                romainData.checkState = {};
-            }
-
-            const selectedMonth = currentMonthKey;
-            const [year, month] = selectedMonth.split('-').map(Number);
+        function initPointageDelegation() {
             const container = document.getElementById('weeks-container');
+            if (!container || container.dataset.delegated === '1') return;
+            container.dataset.delegated = '1';
+
+            container.addEventListener('click', (e) => {
+                const editBtn = e.target.closest('[data-action="edit-session"]');
+                if (editBtn) {
+                    e.stopPropagation();
+                    const dateStr = editBtn.dataset.date;
+                    const key = editBtn.dataset.key;
+                    const course = getCoursesForDay(dateStr).find(c => c.key === key);
+                    if (course) {
+                        ouvrirModalEditSeance(course.key, course.name, course.time, course.duration, course.isCustom);
+                    }
+                    return;
+                }
+
+                const addBtn = e.target.closest('[data-action="add-session"]');
+                if (addBtn) {
+                    e.stopPropagation();
+                    ouvrirModalAjoutSeance(addBtn.dataset.date);
+                    return;
+                }
+
+                const weekBtn = e.target.closest('[data-action="validate-week"]');
+                if (weekBtn) {
+                    e.stopPropagation();
+                    validateWeek(weekBtn.dataset.weekKey, weekBtn.dataset.status || 'done');
+                    return;
+                }
+
+                const sessionCard = e.target.closest('[data-action="toggle-session"]');
+                if (sessionCard) {
+                    toggleCheckCycle(sessionCard.dataset.key);
+                }
+            });
+        }
+
+        function renderPointage() {
+            sanitizeRomainData();
+            initPointageDelegation();
+
+            const [year, month] = currentMonthKey.split('-').map(Number);
+            const container = document.getElementById('weeks-container');
+            if (!container) return;
             container.innerHTML = '';
 
             const daysInMonth = new Date(year, month, 0).getDate();
@@ -1330,15 +1410,15 @@
                 const courses = getCoursesForDay(dateStr);
 
                 if (courses.length > 0) {
-                    const weekNum = getWeekNumber(dateObj);
-                    if (!weeksMap[weekNum]) {
-                        weeksMap[weekNum] = { firstDate: dateStr, days: {} };
+                    const { weekNum, weekKey } = getISOWeekInfo(dateObj);
+                    if (!weeksMap[weekKey]) {
+                        weeksMap[weekKey] = { weekNum, weekKey, firstDate: dateStr, days: {} };
                     }
-                    weeksMap[weekNum].days[dateStr] = { dateObj, courses };
+                    weeksMap[weekKey].days[dateStr] = { dateObj, courses };
                 }
             }
 
-            const orderedWeeks = Object.entries(weeksMap).sort((a, b) => a[1].firstDate.localeCompare(b[1].firstDate));
+            const orderedWeeks = Object.values(weeksMap).sort((a, b) => a.firstDate.localeCompare(b.firstDate));
 
             if (orderedWeeks.length === 0) {
                 container.innerHTML = `<div class="col-span-2 text-center p-8 bg-white rounded-2xl border border-slate-200 text-slate-400">Aucune séance planifiée pour ce mois. Cliquez sur « + Séance / Stage » en haut à droite.</div>`;
@@ -1346,8 +1426,8 @@
                 return;
             }
 
-            orderedWeeks.forEach(([weekNum, weekData]) => {
-                const datesInWeek = weekData.days;
+            orderedWeeks.forEach((weekData) => {
+                const { weekNum, weekKey, days: datesInWeek } = weekData;
                 const dateKeys = Object.keys(datesInWeek);
                 const firstDayLabel = datesInWeek[dateKeys[0]].dateObj.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
                 const lastDayLabel = datesInWeek[dateKeys[dateKeys.length - 1]].dateObj.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
@@ -1403,20 +1483,18 @@
                         }
 
                         courseBadges += `
-                            <div onclick="toggleCheckCycle('${checkKey}')" class="course-card-item p-2.5 rounded-xl font-medium text-xs flex items-center justify-between gap-2 cursor-pointer select-none ${statusClass}">
+                            <div data-action="toggle-session" data-key="${escapeHtml(checkKey)}" class="course-card-item p-2.5 rounded-xl font-medium text-xs flex items-center justify-between gap-2 cursor-pointer select-none ${statusClass}">
                                 <div class="truncate flex-1">
                                     <strong class="font-fredoka block text-[11px] leading-tight flex items-center gap-1.5">
-                                        ${course.name}
+                                        ${escapeHtml(course.name)}
                                         ${course.isCustom ? '<span class="px-1.5 py-0.2 bg-blue-100 text-blue-800 rounded text-[9px]">Stage/Extra</span>' : ''}
                                     </strong>
-                                    <span class="text-[10px] opacity-75 block">${course.time} ${isCancelled ? '• <b class="text-[#C41E3A]">Absent (-'+(course.duration*30)+'€)</b>' : (isVacation ? '• <b>Vacances lissées</b>' : '')}</span>
+                                    <span class="text-[10px] opacity-75 block">${escapeHtml(course.time)} ${isCancelled ? '• <b class="text-[#C41E3A]">Absent (-'+(course.duration*30)+'€)</b>' : (isVacation ? '• <b>Vacances lissées</b>' : '')}</span>
                                 </div>
                                 <div class="flex items-center gap-2 shrink-0">
                                     <span class="font-fredoka font-bold text-[11px]">${course.duration}h</span>
-                                    <span>
-                                        ${statusIcon}
-                                    </span>
-                                    <button type="button" onclick="event.stopPropagation(); ouvrirModalEditSeance('${checkKey}', '${course.name.replace(/'/g, "\\'")}', '${course.time}', ${course.duration}, ${course.isCustom})" title="Modifier cette séance" class="text-slate-400 hover:text-slate-700 px-1">
+                                    <span>${statusIcon}</span>
+                                    <button type="button" data-action="edit-session" data-key="${escapeHtml(checkKey)}" data-date="${escapeHtml(dateStr)}" title="Modifier cette séance" class="text-slate-400 hover:text-slate-700 px-1">
                                         <i class="fa-solid fa-pen text-[10px]"></i>
                                     </button>
                                 </div>
@@ -1430,7 +1508,7 @@
                                 <span>${formattedDay}</span>
                                 <div class="flex items-center gap-1.5">
                                     ${isVac ? '<span class="text-amber-700 font-bold bg-amber-100 px-1.5 py-0.5 rounded text-[9.5px]">Vacances Zone A</span>' : ''}
-                                    <button type="button" onclick="ouvrirModalAjoutSeance('${dateStr}')" title="Ajouter une séance ou stage ce jour" class="text-slate-400 hover:text-[#C41E3A]">
+                                    <button type="button" data-action="add-session" data-date="${escapeHtml(dateStr)}" title="Ajouter une séance ou stage ce jour" class="text-slate-400 hover:text-[#C41E3A]">
                                         <i class="fa-solid fa-plus-circle text-xs"></i>
                                     </button>
                                 </div>
@@ -1455,10 +1533,10 @@
                             <span class="text-xs font-bold font-fredoka text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
                                 Réalisé : ${formatDuree(weekDoneHours)}
                             </span>
-                            <button type="button" onclick="validateWeek('${weekNum}', 'done')" class="px-2.5 py-1 ${allWeekDone ? 'bg-emerald-600 text-white' : 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800'} rounded-lg text-[11px] font-fredoka font-bold transition flex items-center gap-1 shadow-xs" title="Valider toutes les séances de cette semaine d'un coup">
+                            <button type="button" data-action="validate-week" data-week-key="${escapeHtml(weekKey)}" data-status="done" class="px-2.5 py-1 ${allWeekDone ? 'bg-emerald-600 text-white' : 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800'} rounded-lg text-[11px] font-fredoka font-bold transition flex items-center gap-1 shadow-xs" title="Valider toutes les séances de cette semaine d'un coup">
                                 <i class="fa-solid fa-check-double"></i> ${allWeekDone ? 'Semaine validée' : 'Cocher semaine'}
                             </button>
-                            <button type="button" onclick="validateWeek('${weekNum}', 'pending')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-[11px] font-bold transition" title="Réinitialiser cette semaine">
+                            <button type="button" data-action="validate-week" data-week-key="${escapeHtml(weekKey)}" data-status="pending" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-[11px] font-bold transition" title="Réinitialiser cette semaine">
                                 <i class="fa-solid fa-rotate-left"></i>
                             </button>
                         </div>
@@ -1476,9 +1554,7 @@
         }
 
         function toggleCheckCycle(key) {
-            if (!romainData.checkState || typeof romainData.checkState !== 'object') {
-                romainData.checkState = {};
-            }
+            sanitizeRomainData();
             let current = romainData.checkState[key] || 'pending';
             if (current === true) current = 'done';
 
@@ -1491,21 +1567,23 @@
             } else {
                 romainData.checkState[key] = 'pending';
             }
-            autoSaveAllLocal();
+
             renderPointage();
+            autoSaveAllLocal();
         }
 
-        function validateWeek(weekNum, targetStatus = 'done') {
-            if (!romainData.checkState || typeof romainData.checkState !== 'object') {
-                romainData.checkState = {};
-            }
+        function validateWeek(weekKey, targetStatus = 'done') {
+            sanitizeRomainData();
             const [year, month] = currentMonthKey.split('-').map(Number);
             const daysInMonth = new Date(year, month, 0).getDate();
             let count = 0;
+            let weekNumLabel = weekKey;
 
             for (let d = 1; d <= daysInMonth; d++) {
                 const dateObj = new Date(year, month - 1, d);
-                if (String(getWeekNumber(dateObj)) === String(weekNum)) {
+                const info = getISOWeekInfo(dateObj);
+                if (info.weekKey === weekKey) {
+                    weekNumLabel = info.weekNum;
                     const dateStr = getLocalDateStr(year, month, d);
                     const courses = getCoursesForDay(dateStr);
                     courses.forEach(c => {
@@ -1515,14 +1593,15 @@
                 }
             }
 
-            autoSaveAllLocal();
             renderPointage();
+            autoSaveAllLocal();
             showToast(targetStatus === 'done'
-                ? `✅ Semaine N° ${weekNum} validée (${count} séances pointées) !`
-                : `🔄 Semaine N° ${weekNum} réinitialisée`);
+                ? `✅ Semaine N° ${weekNumLabel} validée (${count} séances pointées) !`
+                : `🔄 Semaine N° ${weekNumLabel} réinitialisée`);
         }
 
         function validateAllMonth(targetStatus) {
+            sanitizeRomainData();
             const [year, month] = currentMonthKey.split('-').map(Number);
             const daysInMonth = new Date(year, month, 0).getDate();
 
@@ -1537,12 +1616,13 @@
                     }
                 });
             }
-            autoSaveAllLocal();
             renderPointage();
+            autoSaveAllLocal();
             showToast(targetStatus === 'done' ? "✅ Mois pointé (cours réalisés + vacances lissées) !" : "🔄 Mois réinitialisé");
         }
 
         function markVacationsAutoMonth() {
+            sanitizeRomainData();
             const [year, month] = currentMonthKey.split('-').map(Number);
             const daysInMonth = new Date(year, month, 0).getDate();
             let count = 0;
@@ -1558,8 +1638,8 @@
                     });
                 }
             }
-            autoSaveAllLocal();
             renderPointage();
+            autoSaveAllLocal();
             showToast(`🏖️ ${count} créneau(x) de vacances marqué(s) en Trêve lissée (0 € déduit) !`);
         }
 
@@ -1598,6 +1678,7 @@
         }
 
         function validerAjoutSeance() {
+            sanitizeRomainData();
             const date = document.getElementById('m-add-date').value;
             const name = document.getElementById('m-add-name').value.trim();
             const time = document.getElementById('m-add-time').value.trim();
@@ -1608,14 +1689,13 @@
                 return;
             }
 
-            if (!romainData.customSessions) romainData.customSessions = [];
             const newId = Date.now();
             romainData.customSessions.push({ id: newId, date, name, time: time || "Horaire convenu", duration });
             romainData.checkState[`custom_${newId}`] = 'done';
 
-            autoSaveAllLocal();
             fermerModalAjoutSeance();
             renderPointage();
+            autoSaveAllLocal();
             showToast("✅ Séance / stage ajouté avec succès !");
         }
 
@@ -1633,6 +1713,7 @@
         }
 
         function validerEditSeance() {
+            sanitizeRomainData();
             const key = document.getElementById('m-edit-key').value;
             const isCustom = document.getElementById('m-edit-key').getAttribute('data-iscustom') === 'true';
             const name = document.getElementById('m-edit-name').value.trim();
@@ -1643,36 +1724,35 @@
 
             if (isCustom) {
                 const customId = parseInt(key.replace('custom_', ''), 10);
-                const cs = (romainData.customSessions || []).find(x => x.id === customId);
+                const cs = romainData.customSessions.find(x => x.id === customId);
                 if (cs) { cs.name = name; cs.time = time; cs.duration = duration; }
             } else {
-                if (!romainData.sessionOverrides) romainData.sessionOverrides = {};
                 romainData.sessionOverrides[key] = { name, time, duration, deleted: false };
             }
 
-            autoSaveAllLocal();
             fermerModalEditSeance();
             renderPointage();
+            autoSaveAllLocal();
             showToast("✏️ Séance mise à jour !");
         }
 
         function supprimerSeanceActive() {
+            sanitizeRomainData();
             const key = document.getElementById('m-edit-key').value;
             const isCustom = document.getElementById('m-edit-key').getAttribute('data-iscustom') === 'true';
             if (!confirm("Voulez-vous retirer cette séance pour ce jour ?")) return;
 
             if (isCustom) {
                 const customId = parseInt(key.replace('custom_', ''), 10);
-                romainData.customSessions = (romainData.customSessions || []).filter(x => x.id !== customId);
+                romainData.customSessions = romainData.customSessions.filter(x => x.id !== customId);
             } else {
-                if (!romainData.sessionOverrides) romainData.sessionOverrides = {};
                 romainData.sessionOverrides[key] = { deleted: true };
             }
 
             delete romainData.checkState[key];
-            autoSaveAllLocal();
             fermerModalEditSeance();
             renderPointage();
+            autoSaveAllLocal();
             showToast("🗑️ Séance retirée de ce jour");
         }
 
@@ -1711,6 +1791,7 @@
         }
 
         function addAdjustment() {
+            sanitizeRomainData();
             const editId = document.getElementById('adj-edit-id').value;
             const month = document.getElementById('adj-month').value;
             const type = document.getElementById('adj-type').value;
@@ -1732,8 +1813,6 @@
                 return;
             }
 
-            if (!romainData.adjustments) romainData.adjustments = [];
-
             const payload = {
                 id: editId ? parseInt(editId, 10) : Date.now(),
                 month,
@@ -1752,10 +1831,10 @@
             }
 
             cancelEditAdjustment();
-            autoSaveAllLocal();
             renderAdjustmentsTable();
             updatePointageKPIs();
             updateReleveBridgeBanner();
+            autoSaveAllLocal();
             showToast(editId ? "✏️ Supplément / Ajustement mis à jour !" : "✅ Supplément / Ajustement enregistré !");
         }
 
@@ -1837,15 +1916,15 @@
 
                 tbody.innerHTML += `
                     <tr class="hover:bg-slate-50">
-                        <td class="p-2.5 font-bold font-fredoka">${adj.month}</td>
+                        <td class="p-2.5 font-bold font-fredoka">${escapeHtml(adj.month)}</td>
                         <td class="p-2.5">${badge}</td>
                         <td class="p-2.5 text-center font-mono-num font-bold ${isNegative ? 'text-[#C41E3A]' : 'text-emerald-700'}">${h > 0 ? sign + formatDuree(h) : '—'}</td>
                         <td class="p-2.5 text-center font-mono-num text-slate-600">${rateDisplay}</td>
                         <td class="p-2.5 text-right font-mono-num">${impactEuro}</td>
-                        <td class="p-2.5 font-medium text-slate-800">${adj.reason}</td>
+                        <td class="p-2.5 font-medium text-slate-800">${escapeHtml(adj.reason)}</td>
                         <td class="p-2.5 text-center space-x-1">
-                            <button onclick="editAdjustment(${adj.id})" class="text-slate-400 hover:text-blue-600 px-1" title="Modifier"><i class="fa-solid fa-pen"></i></button>
-                            <button onclick="deleteAdjustment(${adj.id})" class="text-slate-400 hover:text-rose-600 px-1" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
+                            <button type="button" onclick="editAdjustment(${adj.id})" class="text-slate-400 hover:text-blue-600 px-1" title="Modifier"><i class="fa-solid fa-pen"></i></button>
+                            <button type="button" onclick="deleteAdjustment(${adj.id})" class="text-slate-400 hover:text-rose-600 px-1" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
                         </td>
                     </tr>
                 `;
@@ -1855,10 +1934,10 @@
         function deleteAdjustment(id) {
             if (!confirm("Supprimer cet ajustement / supplément ?")) return;
             romainData.adjustments = (romainData.adjustments || []).filter(a => a.id !== id);
-            autoSaveAllLocal();
             renderAdjustmentsTable();
             updatePointageKPIs();
             updateReleveBridgeBanner();
+            autoSaveAllLocal();
         }
 
         /* ========================================================================= */
@@ -1878,7 +1957,7 @@
             switchMainTab('releve');
         }
 
-        function synchroniserReleveDepuisPointage() {
+        function synchroniserReleveDepuisPointage(silentToast = false) {
             const st = computeMonthStats(currentMonthKey);
             const meta = getMonthMeta(currentMonthKey);
             const saison = document.getElementById('saison').value || '2627';
@@ -1896,7 +1975,6 @@
                 }
             ];
 
-            // Ajouter automatiquement chaque séance pointée en Absence (Rouge)
             st.absentSessionsList.forEach(abs => {
                 newLines.push({
                     type: 'retenue',
@@ -1905,7 +1983,6 @@
                 });
             });
 
-            // Ajouter les ajustements & suppléments financiers du mois (avec leur tarif spécifique ex: 25€/h ou montant libre €)
             st.monthAdjs.forEach(adj => {
                 const h = parseFloat(adj.hours) || 0;
                 const r = (adj.rate !== undefined && adj.rate !== null && adj.rate !== '') ? parseFloat(adj.rate) : tauxRef;
@@ -1941,29 +2018,32 @@
             lignesPrestations = newLines;
             afficherLignesBuilder();
             saveCurrentStatementToMonthMemory(currentMonthKey);
-            autoSaveAllLocal();
-            showToast(`⚡ Relevé de ${meta.label} actualisé (Net : ${formatEuro(st.estimatedNetEuro)}) !`);
+            if (!silentToast) {
+                autoSaveAllLocal();
+                showToast(`⚡ Relevé de ${meta.label} actualisé (Net : ${formatEuro(st.estimatedNetEuro)}) !`);
+            }
         }
 
         function saveCurrentStatementToMonthMemory(mKey) {
-            if (!romainData.monthlyStatements) romainData.monthlyStatements = {};
+            sanitizeRomainData();
             romainData.monthlyStatements[mKey] = {
-                saison: document.getElementById('saison').value,
-                ref_document: document.getElementById('ref_document').value,
-                mode_remun: document.getElementById('mode_remun').value,
-                taux_horaire_ref: parseFloat(document.getElementById('taux_horaire_ref').value) || 30.0,
-                periode: document.getElementById('periode').value,
-                date_edition: document.getElementById('date_edition').value,
-                observations: document.getElementById('observations').value,
-                reglement: document.getElementById('reglement').value,
-                statut: document.getElementById('statut_paiement_releve').value,
-                lignesPrestations: JSON.parse(JSON.stringify(lignesPrestations))
+                saison: document.getElementById('saison')?.value || '2627',
+                ref_document: document.getElementById('ref_document')?.value || '',
+                mode_remun: document.getElementById('mode_remun')?.value || 'forfait1500',
+                taux_horaire_ref: parseFloat(document.getElementById('taux_horaire_ref')?.value) || 30.0,
+                periode: document.getElementById('periode')?.value || '',
+                date_edition: document.getElementById('date_edition')?.value || '',
+                observations: document.getElementById('observations')?.value || '',
+                reglement: document.getElementById('reglement')?.value || 'Virement bancaire',
+                statut: document.getElementById('statut_paiement_releve')?.value || 'A_PAYER',
+                lignesPrestations: JSON.parse(JSON.stringify(lignesPrestations || []))
             };
         }
 
-        function loadStatementFromMonthMemory(mKey) {
+        function loadStatementFromMonthMemory(mKey, silentInit = false) {
+            sanitizeRomainData();
             const meta = getMonthMeta(mKey);
-            const savedStmt = romainData.monthlyStatements && romainData.monthlyStatements[mKey];
+            const savedStmt = romainData.monthlyStatements[mKey];
             if (savedStmt) {
                 document.getElementById('saison').value = savedStmt.saison || '2627';
                 document.getElementById('ref_document').value = savedStmt.ref_document || `DD-2627-${meta.short}-RF`;
@@ -1977,8 +2057,7 @@
                 lignesPrestations = JSON.parse(JSON.stringify(savedStmt.lignesPrestations || []));
                 afficherLignesBuilder();
             } else {
-                // Initialiser proprement sur le forfait de 1 500 € + absences éventuelles du mois
-                synchroniserReleveDepuisPointage();
+                synchroniserReleveDepuisPointage(silentInit);
             }
         }
 
@@ -1997,9 +2076,9 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(e) {
-                if (type === 'tampon') { imgTampon = e.target.result; localStorage.setItem('club_tampon', imgTampon); }
-                else if (type === 'tampon_paye') { imgTamponPaye = e.target.result; localStorage.setItem('club_tampon_paye', imgTamponPaye); }
-                else if (type === 'sig_stamp') { imgTamponSignature = e.target.result; localStorage.setItem('club_tampon_signature', imgTamponSignature); }
+                if (type === 'tampon') { imgTampon = e.target.result; safeLocalSet('club_tampon', imgTampon); }
+                else if (type === 'tampon_paye') { imgTamponPaye = e.target.result; safeLocalSet('club_tampon_paye', imgTamponPaye); }
+                else if (type === 'sig_stamp') { imgTamponSignature = e.target.result; safeLocalSet('club_tampon_signature', imgTamponSignature); }
                 majMinis();
                 genererApercu();
                 autoSaveAllLocal();
@@ -2010,11 +2089,14 @@
         function effacerTampons() {
             if (!confirm("Réinitialiser les tampons mémorisés ?")) return;
             imgTampon = ''; imgTamponPaye = ''; imgTamponSignature = '';
-            localStorage.removeItem('club_tampon');
-            localStorage.removeItem('club_tampon_paye');
-            localStorage.removeItem('club_tampon_signature');
+            try {
+                localStorage.removeItem('club_tampon');
+                localStorage.removeItem('club_tampon_paye');
+                localStorage.removeItem('club_tampon_signature');
+            } catch (e) {}
             majMinis();
             genererApercu();
+            autoSaveAllLocal();
         }
 
         function majMinis() {
@@ -2051,7 +2133,7 @@
             const container = document.getElementById('lines-container');
             if (!container) return;
             container.innerHTML = '';
-            lignesPrestations.forEach((item, index) => {
+            (lignesPrestations || []).forEach((item, index) => {
                 const div = document.createElement('div');
                 div.className = 'grid grid-cols-12 gap-2 items-center';
                 div.innerHTML = `
@@ -2059,7 +2141,7 @@
                         <option value="ajout" ${item.type === 'ajout' ? 'selected' : ''}>➕ Prestation</option>
                         <option value="retenue" ${item.type === 'retenue' ? 'selected' : ''}>➖ Retenue</option>
                     </select>
-                    <input type="text" placeholder="Désignation / Motif" value="${item.desc.replace(/"/g, '&quot;')}" oninput="updateLigne(${index}, 'desc', this.value)" class="col-span-6 px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs">
+                    <input type="text" placeholder="Désignation / Motif" value="${escapeHtml(item.desc || '')}" oninput="updateLigne(${index}, 'desc', this.value)" class="col-span-6 px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs">
                     <input type="number" step="0.01" placeholder="Montant €" value="${item.montant}" oninput="updateLigne(${index}, 'montant', this.value)" class="col-span-2 px-2 py-1.5 border border-slate-300 rounded-lg text-xs font-mono-num font-bold text-right">
                     <button type="button" onclick="supprimerLigne(${index})" class="col-span-1 h-8 bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white rounded-lg text-xs font-bold transition">🗑️</button>
                 `;
@@ -2116,13 +2198,13 @@
             let totalBrut = 0;
             let totalRetenues = 0;
 
-            lignesPrestations.forEach(item => {
+            (lignesPrestations || []).forEach(item => {
                 const val = parseFloat(item.montant) || 0;
                 if (item.type === 'ajout') {
                     totalBrut += val;
                     tableauLignesHtml += `
                         <tr>
-                            <td><strong>${item.desc || 'Prestation'}</strong></td>
+                            <td><strong>${escapeHtml(item.desc || 'Prestation')}</strong></td>
                             <td style="text-align:right; font-family:'Roboto Mono',monospace; font-weight:700;">${formatEuro(val)}</td>
                         </tr>
                     `;
@@ -2130,7 +2212,7 @@
                     totalRetenues += val;
                     tableauLignesHtml += `
                         <tr class="row-deduction">
-                            <td>❌ Retenue / Déduction d'absence : <em>${item.desc || 'Absence'}</em></td>
+                            <td>❌ Retenue / Déduction d'absence : <em>${escapeHtml(item.desc || 'Absence')}</em></td>
                             <td style="text-align:right; font-family:'Roboto Mono',monospace; font-weight:700;">- ${formatEuro(val)}</td>
                         </tr>
                     `;
@@ -2160,7 +2242,7 @@
                         <td class="doc-num-cell">
                             <div class="doc-num">
                                 <span class="ref-label">Référence Relevé</span>
-                                <span class="ref-value">${refDoc}</span>
+                                <span class="ref-value">${escapeHtml(refDoc)}</span>
                             </div>
                         </td>
                     </tr>
@@ -2171,7 +2253,7 @@
                 </div>
                 
                 <div style="font-size: 9.5pt; line-height: 1.45; margin-bottom: 14px; text-align: justify;">
-                    Le présent document récapitule le forfait mensuel d'enseignement sportif, les éventuels compléments validés par le Comité Directeur ainsi que les retenues sur absences appliquées au titre de la période de <strong>${periode}</strong> (Volume pointé sur le mois : <strong>${formatDuree(st.totalEffectiveDoneHours)}</strong> réalisées${st.totalAbsentHours > 0 ? `, <strong>${formatDuree(st.totalAbsentHours)}</strong> d'absence déduite` : ''}).
+                    Le présent document récapitule le forfait mensuel d'enseignement sportif, les éventuels compléments validés par le Comité Directeur ainsi que les retenues sur absences appliquées au titre de la période de <strong>${escapeHtml(periode)}</strong> (Volume pointé sur le mois : <strong>${formatDuree(st.totalEffectiveDoneHours)}</strong> réalisées${st.totalAbsentHours > 0 ? `, <strong>${formatDuree(st.totalAbsentHours)}</strong> d'absence déduite` : ''}).
                 </div>
                 
                 <table class="prestations-table">
@@ -2202,12 +2284,12 @@
                 ${observations ? `
                 <div class="obs-block">
                     <div style="font-weight:bold; text-transform:uppercase; font-size:8.5pt; color:#C41E3A; margin-bottom:3px;">Observations & Mentions contractuelles :</div>
-                    ${observations}
+                    ${escapeHtml(observations)}
                 </div>` : ''}
 
                 <div style="font-size:9.5pt; margin-top:10px; display:flex; justify-content:space-between;">
-                    <span><strong>Modalités de règlement :</strong> ${reglement}</span>
-                    <span><strong>Fait à Dornes, le :</strong> ${date_edition}</span>
+                    <span><strong>Modalités de règlement :</strong> ${escapeHtml(reglement)}</span>
+                    <span><strong>Fait à Dornes, le :</strong> ${escapeHtml(date_edition)}</span>
                 </div>
                 
                 <table class="sig-container-table">
@@ -2257,6 +2339,7 @@
         }
 
         function addTerEntry() {
+            sanitizeRomainData();
             const date = document.getElementById('ter-date').value;
             const cat = document.getElementById('ter-cat').value;
             const desc = document.getElementById('ter-desc').value.trim();
@@ -2269,14 +2352,13 @@
                 return;
             }
 
-            if (!romainData.terEntries) romainData.terEntries = [];
             romainData.terEntries.push({
                 id: Date.now(),
                 date, cat, desc, qty, rate, total, paid: false
             });
             document.getElementById('ter-desc').value = '';
-            autoSaveAllLocal();
             renderTerTable();
+            autoSaveAllLocal();
             showToast("🏫 Prestation hors forfait (TER / École / Km) enregistrée !");
         }
 
@@ -2305,17 +2387,17 @@
                         <tr class="hover:bg-slate-50">
                             <td class="p-3 font-mono-num font-bold">${item.date.split('-').reverse().join('/')}</td>
                             <td class="p-3"><span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-bold text-[11px]">${catLabels[item.cat] || item.cat}</span></td>
-                            <td class="p-3 font-medium text-slate-800">${item.desc}</td>
+                            <td class="p-3 font-medium text-slate-800">${escapeHtml(item.desc)}</td>
                             <td class="p-3 text-center font-mono-num">${item.qty} ${unitLabel}</td>
                             <td class="p-3 text-right font-mono-num">${formatEuro(item.rate)}</td>
                             <td class="p-3 text-right font-mono-num font-bold text-[#C41E3A]">${formatEuro(item.total)}</td>
                             <td class="p-3 text-center">
-                                <button onclick="toggleTerPaid(${item.id})" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${item.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                <button type="button" onclick="toggleTerPaid(${item.id})" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${item.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
                                     ${item.paid ? '✅ Réglé' : '⏳ À régler'}
                                 </button>
                             </td>
                             <td class="p-3 text-center">
-                                <button onclick="deleteTerEntry(${item.id})" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
+                                <button type="button" onclick="deleteTerEntry(${item.id})" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
                             </td>
                         </tr>
                     `;
@@ -2327,14 +2409,14 @@
 
         function toggleTerPaid(id) {
             const it = (romainData.terEntries || []).find(x => x.id === id);
-            if (it) { it.paid = !it.paid; autoSaveAllLocal(); renderTerTable(); }
+            if (it) { it.paid = !it.paid; renderTerTable(); autoSaveAllLocal(); }
         }
 
         function deleteTerEntry(id) {
             if (!confirm("Supprimer cette ligne TER / Frais ?")) return;
             romainData.terEntries = (romainData.terEntries || []).filter(x => x.id !== id);
-            autoSaveAllLocal();
             renderTerTable();
+            autoSaveAllLocal();
         }
 
         /* ========================================================================= */
@@ -2378,7 +2460,6 @@
                 return;
             }
 
-            // Déterminer le rang de chaque réunion dans son trimestre
             quarters.forEach(q => {
                 const qMeetings = list.filter(r => r.quarter === q.id).sort((a, b) => a.date.localeCompare(b.date));
                 qMeetings.forEach((m, idx) => {
@@ -2393,11 +2474,11 @@
                         <tr class="hover:bg-slate-50">
                             <td class="p-2.5 font-mono-num font-bold">${m.date.split('-').reverse().join('/')}</td>
                             <td class="p-2.5 font-bold font-fredoka">${m.quarter}</td>
-                            <td class="p-2.5 font-medium text-slate-800">${m.title}</td>
+                            <td class="p-2.5 font-medium text-slate-800">${escapeHtml(m.title)}</td>
                             <td class="p-2.5 text-center font-mono-num">${formatDuree(m.duration)}</td>
                             <td class="p-2.5">${statusHtml}</td>
                             <td class="p-2.5 text-center">
-                                <button onclick="deleteReunionEntry(${m.id})" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
+                                <button type="button" onclick="deleteReunionEntry(${m.id})" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
                             </td>
                         </tr>
                     `;
@@ -2406,6 +2487,7 @@
         }
 
         function addReunionEntry() {
+            sanitizeRomainData();
             const date = document.getElementById('reu-date').value;
             const quarter = document.getElementById('reu-quarter').value;
             const duration = parseFloat(document.getElementById('reu-duration').value) || 2.0;
@@ -2416,18 +2498,17 @@
                 return;
             }
 
-            if (!romainData.reunions) romainData.reunions = [];
             romainData.reunions.push({ id: Date.now(), date, quarter, duration, title });
             document.getElementById('reu-title').value = '';
-            autoSaveAllLocal();
             renderReunionsTab();
+            autoSaveAllLocal();
             showToast("🤝 Réunion enregistrée !");
         }
 
         function deleteReunionEntry(id) {
             romainData.reunions = (romainData.reunions || []).filter(r => r.id !== id);
-            autoSaveAllLocal();
             renderReunionsTab();
+            autoSaveAllLocal();
         }
 
         function renderMissionsList() {
@@ -2438,34 +2519,34 @@
                     <label class="flex items-center gap-2.5 cursor-pointer flex-1 text-xs">
                         <input type="checkbox" ${m.done ? 'checked' : ''} onchange="toggleRomainMission(${m.id})" class="w-4 h-4 rounded text-[#C41E3A]">
                         <div>
-                            <span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-bold text-[10px] mr-1">${m.cat || 'Suivi'}</span>
-                            <span class="font-medium ${m.done ? 'line-through text-slate-400' : 'text-slate-800'}">${m.text}</span>
+                            <span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 font-bold text-[10px] mr-1">${escapeHtml(m.cat || 'Suivi')}</span>
+                            <span class="font-medium ${m.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(m.text)}</span>
                         </div>
                     </label>
-                    <button onclick="deleteRomainMission(${m.id})" class="text-slate-300 hover:text-rose-600 text-xs"><i class="fa-solid fa-xmark"></i></button>
+                    <button type="button" onclick="deleteRomainMission(${m.id})" class="text-slate-300 hover:text-rose-600 text-xs"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             `).join('');
         }
 
         function toggleRomainMission(id) {
             const m = (romainData.missions || []).find(x => x.id === id);
-            if (m) { m.done = !m.done; autoSaveAllLocal(); renderMissionsList(); }
+            if (m) { m.done = !m.done; renderMissionsList(); autoSaveAllLocal(); }
         }
 
         function addRomainMission() {
+            sanitizeRomainData();
             const inp = document.getElementById('new-mission-input');
             if (!inp || !inp.value.trim()) return;
-            if (!romainData.missions) romainData.missions = [];
             romainData.missions.push({ id: Date.now(), text: inp.value.trim(), done: false, cat: "Pédagogie" });
             inp.value = '';
-            autoSaveAllLocal();
             renderMissionsList();
+            autoSaveAllLocal();
         }
 
         function deleteRomainMission(id) {
             romainData.missions = (romainData.missions || []).filter(x => x.id !== id);
-            autoSaveAllLocal();
             renderMissionsList();
+            autoSaveAllLocal();
         }
 
         /* ========================================================================= */
@@ -2507,7 +2588,7 @@
                 return `
                     <tr class="hover:bg-slate-50 ${isCurrent ? 'bg-rose-50/40 font-semibold' : ''}">
                         <td class="p-2.5 font-fredoka font-bold text-slate-800">
-                            <button onclick="document.getElementById('global-month-select').value='${m.key}'; onGlobalMonthChange('${m.key}'); switchMainTab('pointage');" class="hover:text-[#C41E3A] flex items-center gap-1.5">
+                            <button type="button" onclick="document.getElementById('global-month-select').value='${m.key}'; onGlobalMonthChange('${m.key}'); switchMainTab('pointage');" class="hover:text-[#C41E3A] flex items-center gap-1.5">
                                 <span>${m.label}</span>
                                 ${isCurrent ? '<span class="w-2 h-2 rounded-full bg-[#C41E3A]"></span>' : ''}
                             </button>
@@ -2607,7 +2688,7 @@
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2.5px solid #C41E3A; padding-bottom:10px; margin-bottom:12px;">
                     <div style="display:flex; gap:12px; align-items:center;">
                         <div style="background-color:#C41E3A; width:56px; height:56px; border-radius:12px; padding:5px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                            <img src="${LOGO_URL}" style="width:100%; height:100%; object-fit:contain;">
+                            <img src="${ROMAIN_LOGO_URL}" style="width:100%; height:100%; object-fit:contain;">
                         </div>
                         <div style="font-size:8pt; line-height:1.35; color:#3D3D3D;">
                             <div style="font-family:'Fredoka',sans-serif; font-size:13pt; color:#C41E3A; font-weight:700;">DOJO DORNOIS</div>
@@ -2658,9 +2739,9 @@
                         <tr style="border-bottom: 1px solid #E2E8F0; page-break-inside: avoid;">
                             <td style="padding: 5px 7px; text-transform: capitalize; font-weight: 500;">${formattedDate}</td>
                             <td style="padding: 5px 7px; font-weight: bold; color: #1A1A1A;">
-                                ${c.name} ${c.isCustom ? '<span style="font-size:7pt; color:#2563eb; background:#eff6ff; padding:1px 4px; border-radius:3px;">Stage/Extra</span>' : ''}
+                                ${escapeHtml(c.name)} ${c.isCustom ? '<span style="font-size:7pt; color:#2563eb; background:#eff6ff; padding:1px 4px; border-radius:3px;">Stage/Extra</span>' : ''}
                             </td>
-                            <td style="padding: 5px 7px; color: #64748b;">${c.time}</td>
+                            <td style="padding: 5px 7px; color: #64748b;">${escapeHtml(c.time)}</td>
                             <td style="padding: 5px 7px; text-align: center; font-weight: bold;">${formatDuree(c.duration)}</td>
                             <td style="padding: 5px 7px; text-align: right;">${statusLabel}</td>
                         </tr>
@@ -2696,7 +2777,7 @@
                             const r = (a.rate !== undefined && a.rate !== null && a.rate !== '') ? parseFloat(a.rate) : 30;
                             const amt = (a.amount !== undefined && a.amount !== null && a.amount !== '') ? parseFloat(a.amount) : (h * r);
                             const isNeg = (a.type === 'minus' || a.type === 'minus_custom');
-                            return `<div>• <strong>${isNeg ? '-' : '+'}${h > 0 ? formatDuree(h) + ' (' : ''}${isNeg ? '-' : '+'}${formatEuro(amt)}${h > 0 ? ')' : ''}</strong> : ${a.reason}</div>`;
+                            return `<div>• <strong>${isNeg ? '-' : '+'}${h > 0 ? formatDuree(h) + ' (' : ''}${isNeg ? '-' : '+'}${formatEuro(amt)}${h > 0 ? ')' : ''}</strong> : ${escapeHtml(a.reason)}</div>`;
                         }).join('')}
                     </div>
                 ` : ''}
@@ -2750,7 +2831,7 @@
             const rows = list.map(it => `
                 <tr style="border-bottom:1px solid #E2E8F0;">
                     <td style="padding:6px 8px;">${it.date.split('-').reverse().join('/')}</td>
-                    <td style="padding:6px 8px; font-weight:bold;">${it.desc}</td>
+                    <td style="padding:6px 8px; font-weight:bold;">${escapeHtml(it.desc)}</td>
                     <td style="padding:6px 8px; text-align:center;">${it.qty} ${it.cat === 'FRAIS_KM' ? 'km' : 'h'}</td>
                     <td style="padding:6px 8px; text-align:right;">${formatEuro(it.rate)}</td>
                     <td style="padding:6px 8px; text-align:right; font-weight:bold; color:#C41E3A;">${formatEuro(it.total)}</td>
@@ -2791,24 +2872,11 @@
             launchPrintRoot(html, 'landscape');
         }
 
-        function getWeekNumber(d) {
-            const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-            date.setUTCDate(date.getUTCDate() + 4 - (date.getUTCDay() || 7));
-            const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
-            return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
-        }
-
         /* ========================================================================= */
-        /* SAUVEGARDE & CHARGEMENT UNIFIÉS (LOCALSTORAGE + SUPABASE 2 TABLES)        */
+        /* SAUVEGARDE & CHARGEMENT UNIFIÉS (LOCALSTORAGE PROTÉGÉ + SUPABASE)         */
         /* ========================================================================= */
-        function autoSaveAllLocal() {
-            saveCurrentStatementToMonthMemory(currentMonthKey);
-            localStorage.setItem('romain_hours_data_v6', JSON.stringify(romainData));
-
-            const suiviPayload = {
-                imgTampon,
-                imgTamponPaye,
-                imgTamponSignature,
+        function buildSuiviPayload(includeImages = true) {
+            const payload = {
                 lignesPrestations,
                 saison: document.getElementById('saison')?.value || '2627',
                 ref_document: document.getElementById('ref_document')?.value || 'DD-2627-OCT-RF',
@@ -2818,62 +2886,89 @@
                 observations: document.getElementById('observations')?.value || '',
                 reglement: document.getElementById('reglement')?.value || 'Virement bancaire'
             };
-            localStorage.setItem('suivi_romain_data', JSON.stringify(suiviPayload));
+            if (includeImages) {
+                payload.imgTampon = imgTampon;
+                payload.imgTamponPaye = imgTamponPaye;
+                payload.imgTamponSignature = imgTamponSignature;
+            }
+            return payload;
+        }
+
+        function autoSaveAllLocal() {
+            saveCurrentStatementToMonthMemory(currentMonthKey);
+            safeLocalSet('romain_hours_data_v6', JSON.stringify(romainData));
+            // On ne duplique pas les 3 images base64 dans localStorage (elles restent dans club_tampon_* et sur Supabase)
+            safeLocalSet('suivi_romain_data', JSON.stringify(buildSuiviPayload(false)));
             syncAllToSupabase(true);
         }
 
         async function syncAllToSupabase(silent = false) {
             const badge = document.getElementById('sync-badge');
+            if (!romainSbClient) {
+                if (!silent) showToast("⚠️ Client Supabase non disponible (sauvegarde locale)", "error");
+                return;
+            }
             if (badge && !silent) {
                 badge.innerHTML = '<i class="fa-solid fa-rotate fa-spin"></i> Sync...';
             }
             try {
-                const suiviPayload = JSON.parse(localStorage.getItem('suivi_romain_data') || '{}');
-                await Promise.all([
-                    sbClient.from(TABLE_HEURES).upsert({ id: 1, data: romainData }),
-                    sbClient.from(TABLE_SUIVI).upsert({ id: 1, data: suiviPayload })
+                const suiviPayload = buildSuiviPayload(true);
+                const [resH, resS] = await Promise.all([
+                    romainSbClient.from(TABLE_HEURES).upsert({ id: 1, data: romainData }),
+                    romainSbClient.from(TABLE_SUIVI).upsert({ id: 1, data: suiviPayload })
                 ]);
+
+                if (resH.error) throw resH.error;
+                if (resS.error) throw resS.error;
+
                 if (badge) {
                     badge.innerHTML = '<i class="fa-solid fa-cloud-check"></i> Synchronisé';
                     badge.className = 'bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] px-2 py-0.5 rounded-full font-semibold';
                 }
                 if (!silent) showToast("☁️ Pointage des heures & Relevés synchronisés sur Supabase !");
             } catch (err) {
-                console.warn("Mode sauvegarde locale actif:", err);
-                if (!silent) showToast("⚠️ Sauvegardé en local (Supabase hors ligne)", "error");
+                console.warn("Erreur synchronisation Supabase:", err);
+                if (badge) {
+                    badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Mode local';
+                    badge.className = 'bg-amber-50 text-amber-700 border border-amber-200 text-[11px] px-2 py-0.5 rounded-full font-semibold';
+                }
+                if (!silent) showToast("⚠️ Sauvegardé en local (erreur Supabase)", "error");
             }
         }
 
         async function loadAllData() {
-            // 1. Chargement local immédiat (heures_romain + suivi_romain + tampons)
-            imgTampon = localStorage.getItem('club_tampon') || '';
-            imgTamponPaye = localStorage.getItem('club_tampon_paye') || '';
-            imgTamponSignature = localStorage.getItem('club_tampon_signature') || '';
+            initPointageDelegation();
 
-            const savedHours = localStorage.getItem('romain_hours_data_v6') || localStorage.getItem('romain_hours_data_v5');
-            if (savedHours) {
-                try {
+            // 1. Chargement local immédiat
+            try {
+                imgTampon = localStorage.getItem('club_tampon') || '';
+                imgTamponPaye = localStorage.getItem('club_tampon_paye') || '';
+                imgTamponSignature = localStorage.getItem('club_tampon_signature') || '';
+
+                const savedHours = localStorage.getItem('romain_hours_data_v6') || localStorage.getItem('romain_hours_data_v5');
+                if (savedHours) {
                     const parsedH = JSON.parse(savedHours);
-                    romainData = { ...romainData, ...parsedH };
-                } catch (e) {}
-            }
+                    if (parsedH && typeof parsedH === 'object') {
+                        romainData = { ...romainData, ...parsedH };
+                    }
+                }
 
-            if (!romainData.checkState || typeof romainData.checkState !== 'object') {
-                romainData.checkState = {};
-            }
-
-            const savedSuivi = localStorage.getItem('suivi_romain_data');
-            if (savedSuivi) {
-                try {
+                const savedSuivi = localStorage.getItem('suivi_romain_data');
+                if (savedSuivi) {
                     const parsedS = JSON.parse(savedSuivi);
-                    if (parsedS.imgTampon) imgTampon = parsedS.imgTampon;
-                    if (parsedS.imgTamponPaye) imgTamponPaye = parsedS.imgTamponPaye;
-                    if (parsedS.imgTamponSignature) imgTamponSignature = parsedS.imgTamponSignature;
-                } catch (e) {}
+                    if (parsedS && typeof parsedS === 'object') {
+                        if (parsedS.imgTampon) imgTampon = parsedS.imgTampon;
+                        if (parsedS.imgTamponPaye) imgTamponPaye = parsedS.imgTamponPaye;
+                        if (parsedS.imgTamponSignature) imgTamponSignature = parsedS.imgTamponSignature;
+                    }
+                }
+            } catch (e) {
+                console.warn("Lecture cache local ignorée :", e);
             }
 
-            if (!Array.isArray(romainData.adjustments)) romainData.adjustments = [];
-            if (!romainData.adjustments.some(a => a.month === '2026-09' && String(a.reason).includes('29/08'))) {
+            sanitizeRomainData();
+
+            if (!romainData.adjustments.some(a => a && a.month === '2026-09' && String(a.reason).includes('29/08'))) {
                 romainData.adjustments.push({
                     id: 901,
                     month: "2026-09",
@@ -2883,29 +2978,29 @@
                     amount: 137.50,
                     reason: "Journée du 29/08 validée CoDir"
                 });
-                if (romainData.monthlyStatements && romainData.monthlyStatements['2026-09']) {
+                if (romainData.monthlyStatements['2026-09']) {
                     delete romainData.monthlyStatements['2026-09'];
                 }
             }
+
             majMinis();
-            loadStatementFromMonthMemory(currentMonthKey);
             renderPointage();
+            loadStatementFromMonthMemory(currentMonthKey, true);
 
             // 2. Interrogation asynchrone des deux tables Supabase
+            if (!romainSbClient) return;
             try {
                 const [resH, resS] = await Promise.all([
-                    sbClient.from(TABLE_HEURES).select('data').eq('id', 1).single(),
-                    sbClient.from(TABLE_SUIVI).select('data').eq('id', 1).single()
+                    romainSbClient.from(TABLE_HEURES).select('data').eq('id', 1).single(),
+                    romainSbClient.from(TABLE_SUIVI).select('data').eq('id', 1).single()
                 ]);
 
-                if (resH && resH.data && resH.data.data) {
+                if (resH && !resH.error && resH.data && resH.data.data) {
                     romainData = { ...romainData, ...resH.data.data };
-                    if (!romainData.checkState || typeof romainData.checkState !== 'object') {
-                        romainData.checkState = {};
-                    }
-                    localStorage.setItem('romain_hours_data_v6', JSON.stringify(romainData));
+                    sanitizeRomainData();
+                    safeLocalSet('romain_hours_data_v6', JSON.stringify(romainData));
                 }
-                if (resS && resS.data && resS.data.data) {
+                if (resS && !resS.error && resS.data && resS.data.data) {
                     const sd = resS.data.data;
                     if (sd.imgTampon) imgTampon = sd.imgTampon;
                     if (sd.imgTamponPaye) imgTamponPaye = sd.imgTamponPaye;
@@ -2913,8 +3008,8 @@
                 }
 
                 majMinis();
-                loadStatementFromMonthMemory(currentMonthKey);
                 renderPointage();
+                loadStatementFromMonthMemory(currentMonthKey, true);
             } catch (e) {
                 console.log("Données chargées depuis le cache local.");
             }
@@ -2930,7 +3025,10 @@
             setTimeout(() => toast.remove(), 3200);
         }
 
-        window.onload = loadAllData;
+        window.addEventListener('DOMContentLoaded', loadAllData);
     </script>
+
+    <!-- SIDEBAR UNIFIÉE DU DOJO DORNOIS -->
+    <script src="../js/sidebar.js"></script>
 </body>
 </html>
