@@ -163,7 +163,7 @@
             box-shadow: 0 20px 40px rgba(0,0,0,0.25); overflow: hidden;
         }
 
-        .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+        .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
         .toast { color: white; padding: 12px 18px; border-radius: 10px; font-family: 'Fredoka', sans-serif; font-size: 13px; box-shadow: 0 8px 25px rgba(0,0,0,0.2); background: #1E293B; border-left: 4px solid #10B981; }
         .toast.error { background: #7F1D1D; border-left-color: #EF4444; }
 
@@ -619,6 +619,7 @@
 
                 </div>
             </section>
+
             <!-- ========================================================================= -->
             <!-- ONGLET 3 : INTERVENTIONS TER, ÉCOLES & FRAIS KILOMÉTRIQUES (HORS FORFAIT) -->
             <!-- ========================================================================= -->
@@ -1187,7 +1188,7 @@
             const defaultCourses = defaultScheduleWeekly.filter(c => c.day === dayOfWeek);
             defaultCourses.forEach(c => {
                 const key = `${dateStr}_${c.id}`;
-                const override = romainData.sessionOverrides[key];
+                const override = romainData.sessionOverrides ? romainData.sessionOverrides[key] : null;
                 if (override && override.deleted) return;
 
                 courses.push({
@@ -1237,7 +1238,7 @@
                 courses.forEach(c => {
                     totalSessionsCount++;
                     plannedHours += c.duration;
-                    const status = romainData.checkState[c.key] || 'pending';
+                    const status = (romainData.checkState && romainData.checkState[c.key]) || 'pending';
 
                     if (status === 'done' || status === true) {
                         doneHours += c.duration;
@@ -1311,6 +1312,10 @@
         }
 
         function renderPointage() {
+            if (!romainData.checkState || typeof romainData.checkState !== 'object') {
+                romainData.checkState = {};
+            }
+
             const selectedMonth = currentMonthKey;
             const [year, month] = selectedMonth.split('-').map(Number);
             const container = document.getElementById('weeks-container');
@@ -1326,27 +1331,38 @@
 
                 if (courses.length > 0) {
                     const weekNum = getWeekNumber(dateObj);
-                    if (!weeksMap[weekNum]) weeksMap[weekNum] = {};
-                    weeksMap[weekNum][dateStr] = { dateObj, courses };
+                    if (!weeksMap[weekNum]) {
+                        weeksMap[weekNum] = { firstDate: dateStr, days: {} };
+                    }
+                    weeksMap[weekNum].days[dateStr] = { dateObj, courses };
                 }
             }
 
-            if (Object.keys(weeksMap).length === 0) {
+            const orderedWeeks = Object.entries(weeksMap).sort((a, b) => a[1].firstDate.localeCompare(b[1].firstDate));
+
+            if (orderedWeeks.length === 0) {
                 container.innerHTML = `<div class="col-span-2 text-center p-8 bg-white rounded-2xl border border-slate-200 text-slate-400">Aucune séance planifiée pour ce mois. Cliquez sur « + Séance / Stage » en haut à droite.</div>`;
                 updatePointageKPIs();
                 return;
             }
 
-            Object.keys(weeksMap).forEach((weekNum) => {
-                const datesInWeek = weeksMap[weekNum];
+            orderedWeeks.forEach(([weekNum, weekData]) => {
+                const datesInWeek = weekData.days;
+                const dateKeys = Object.keys(datesInWeek);
+                const firstDayLabel = datesInWeek[dateKeys[0]].dateObj.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+                const lastDayLabel = datesInWeek[dateKeys[dateKeys.length - 1]].dateObj.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+                const weekRangeLabel = dateKeys.length > 1 ? `(${firstDayLabel} – ${lastDayLabel})` : `(${firstDayLabel})`;
+
                 const weekBlock = document.createElement('div');
                 weekBlock.className = "bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4";
 
                 let weekDoneHours = 0;
                 let weekAbsentHours = 0;
+                let weekTotalSessions = 0;
+                let weekDoneSessions = 0;
                 let daysBadgesHtml = '';
 
-                Object.keys(datesInWeek).forEach(dateStr => {
+                dateKeys.forEach(dateStr => {
                     const { dateObj, courses } = datesInWeek[dateStr];
                     const isVac = isVacationDate(dateStr);
                     const formattedDay = dateObj.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -1366,7 +1382,11 @@
                         const isCancelled = (status === 'cancelled');
                         const isVacation = (status === 'vacation');
 
-                        if (isDone) weekDoneHours += course.duration;
+                        weekTotalSessions++;
+                        if (isDone) {
+                            weekDoneHours += course.duration;
+                            weekDoneSessions++;
+                        }
                         if (isCancelled) weekAbsentHours += course.duration;
 
                         let statusClass = '';
@@ -1383,8 +1403,8 @@
                         }
 
                         courseBadges += `
-                            <div class="course-card-item p-2.5 rounded-xl font-medium text-xs flex items-center justify-between gap-2 ${statusClass}">
-                                <div onclick="toggleCheckCycle('${checkKey}')" class="truncate flex-1 cursor-pointer">
+                            <div onclick="toggleCheckCycle('${checkKey}')" class="course-card-item p-2.5 rounded-xl font-medium text-xs flex items-center justify-between gap-2 cursor-pointer select-none ${statusClass}">
+                                <div class="truncate flex-1">
                                     <strong class="font-fredoka block text-[11px] leading-tight flex items-center gap-1.5">
                                         ${course.name}
                                         ${course.isCustom ? '<span class="px-1.5 py-0.2 bg-blue-100 text-blue-800 rounded text-[9px]">Stage/Extra</span>' : ''}
@@ -1393,10 +1413,10 @@
                                 </div>
                                 <div class="flex items-center gap-2 shrink-0">
                                     <span class="font-fredoka font-bold text-[11px]">${course.duration}h</span>
-                                    <div onclick="toggleCheckCycle('${checkKey}')" class="cursor-pointer">
+                                    <span>
                                         ${statusIcon}
-                                    </div>
-                                    <button onclick="ouvrirModalEditSeance('${checkKey}', '${course.name.replace(/'/g, "\\'")}', '${course.time}', ${course.duration}, ${course.isCustom})" title="Modifier cette séance" class="text-slate-400 hover:text-slate-700 px-1">
+                                    </span>
+                                    <button type="button" onclick="event.stopPropagation(); ouvrirModalEditSeance('${checkKey}', '${course.name.replace(/'/g, "\\'")}', '${course.time}', ${course.duration}, ${course.isCustom})" title="Modifier cette séance" class="text-slate-400 hover:text-slate-700 px-1">
                                         <i class="fa-solid fa-pen text-[10px]"></i>
                                     </button>
                                 </div>
@@ -1410,7 +1430,7 @@
                                 <span>${formattedDay}</span>
                                 <div class="flex items-center gap-1.5">
                                     ${isVac ? '<span class="text-amber-700 font-bold bg-amber-100 px-1.5 py-0.5 rounded text-[9.5px]">Vacances Zone A</span>' : ''}
-                                    <button onclick="ouvrirModalAjoutSeance('${dateStr}')" title="Ajouter une séance ou stage ce jour" class="text-slate-400 hover:text-[#C41E3A]">
+                                    <button type="button" onclick="ouvrirModalAjoutSeance('${dateStr}')" title="Ajouter une séance ou stage ce jour" class="text-slate-400 hover:text-[#C41E3A]">
                                         <i class="fa-solid fa-plus-circle text-xs"></i>
                                     </button>
                                 </div>
@@ -1422,17 +1442,25 @@
                     `;
                 });
 
+                const allWeekDone = (weekTotalSessions > 0 && weekDoneSessions === weekTotalSessions);
+
                 weekBlock.innerHTML = `
-                    <div class="flex justify-between items-center border-b border-slate-100 pb-2 flex-wrap gap-2">
+                    <div class="flex justify-between items-center border-b border-slate-100 pb-2.5 flex-wrap gap-2">
                         <div class="flex items-center gap-2">
                             <span class="w-3 h-3 rounded-full bg-[#C41E3A] inline-block"></span>
-                            <h3 class="font-fredoka text-sm font-bold text-slate-800">Semaine N° ${weekNum}</h3>
+                            <h3 class="font-fredoka text-sm font-bold text-slate-800">Semaine N° ${weekNum} <span class="font-normal text-xs text-slate-400">${weekRangeLabel}</span></h3>
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
                             ${weekAbsentHours > 0 ? `<span class="text-[11px] font-bold font-fredoka text-[#C41E3A] bg-rose-50 px-2 py-0.5 rounded-lg border border-rose-200">Abs: -${formatDuree(weekAbsentHours)}</span>` : ''}
                             <span class="text-xs font-bold font-fredoka text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
                                 Réalisé : ${formatDuree(weekDoneHours)}
                             </span>
+                            <button type="button" onclick="validateWeek('${weekNum}', 'done')" class="px-2.5 py-1 ${allWeekDone ? 'bg-emerald-600 text-white' : 'bg-emerald-100 hover:bg-emerald-200 text-emerald-800'} rounded-lg text-[11px] font-fredoka font-bold transition flex items-center gap-1 shadow-xs" title="Valider toutes les séances de cette semaine d'un coup">
+                                <i class="fa-solid fa-check-double"></i> ${allWeekDone ? 'Semaine validée' : 'Cocher semaine'}
+                            </button>
+                            <button type="button" onclick="validateWeek('${weekNum}', 'pending')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-[11px] font-bold transition" title="Réinitialiser cette semaine">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </button>
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1448,6 +1476,9 @@
         }
 
         function toggleCheckCycle(key) {
+            if (!romainData.checkState || typeof romainData.checkState !== 'object') {
+                romainData.checkState = {};
+            }
             let current = romainData.checkState[key] || 'pending';
             if (current === true) current = 'done';
 
@@ -1462,6 +1493,33 @@
             }
             autoSaveAllLocal();
             renderPointage();
+        }
+
+        function validateWeek(weekNum, targetStatus = 'done') {
+            if (!romainData.checkState || typeof romainData.checkState !== 'object') {
+                romainData.checkState = {};
+            }
+            const [year, month] = currentMonthKey.split('-').map(Number);
+            const daysInMonth = new Date(year, month, 0).getDate();
+            let count = 0;
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dateObj = new Date(year, month - 1, d);
+                if (String(getWeekNumber(dateObj)) === String(weekNum)) {
+                    const dateStr = getLocalDateStr(year, month, d);
+                    const courses = getCoursesForDay(dateStr);
+                    courses.forEach(c => {
+                        romainData.checkState[c.key] = targetStatus;
+                        count++;
+                    });
+                }
+            }
+
+            autoSaveAllLocal();
+            renderPointage();
+            showToast(targetStatus === 'done'
+                ? `✅ Semaine N° ${weekNum} validée (${count} séances pointées) !`
+                : `🔄 Semaine N° ${weekNum} réinitialisée`);
         }
 
         function validateAllMonth(targetStatus) {
@@ -2171,6 +2229,7 @@
             if (!target) return;
             target.innerHTML = buildReleveSheetHTML();
         }
+
         /* ========================================================================= */
         /* ONGLET 3 : INTERVENTIONS TER, ÉCOLES & FRAIS KILOMÉTRIQUES (HORS FORFAIT) */
         /* ========================================================================= */
@@ -2494,8 +2553,8 @@
 
             const monthlyHours = (weeklyH * 52) / 12;
             const salaireBrut = monthlyHours * hourlyBrut;
-            const salaireNetRomain = salaireBrut * 0.78; // ~22% cotisations salariales
-            const chargesPatronales = salaireBrut * 0.195; // avec réduction générale RGDU sur bas/moyens salaires CCNS
+            const salaireNetRomain = salaireBrut * 0.78;
+            const chargesPatronales = salaireBrut * 0.195;
             const coutTotalDojoAvantAide = salaireBrut + chargesPatronales + mutuelleClub;
             const coutNetDojoAvecAns = Math.max(0, coutTotalDojoAvantAide - ansAid);
 
@@ -2734,7 +2793,7 @@
 
         function getWeekNumber(d) {
             const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-            date.setUTCDate(date.setUTCDate() + 4 - (date.getUTCDay() || 7));
+            date.setUTCDate(date.getUTCDate() + 4 - (date.getUTCDay() || 7));
             const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
             return Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
         }
@@ -2799,6 +2858,10 @@
                 } catch (e) {}
             }
 
+            if (!romainData.checkState || typeof romainData.checkState !== 'object') {
+                romainData.checkState = {};
+            }
+
             const savedSuivi = localStorage.getItem('suivi_romain_data');
             if (savedSuivi) {
                 try {
@@ -2820,7 +2883,6 @@
                     amount: 137.50,
                     reason: "Journée du 29/08 validée CoDir"
                 });
-                // Si le relevé de 2026-09 n'avait pas encore ce supplément, on le régénère proprement
                 if (romainData.monthlyStatements && romainData.monthlyStatements['2026-09']) {
                     delete romainData.monthlyStatements['2026-09'];
                 }
@@ -2838,6 +2900,9 @@
 
                 if (resH && resH.data && resH.data.data) {
                     romainData = { ...romainData, ...resH.data.data };
+                    if (!romainData.checkState || typeof romainData.checkState !== 'object') {
+                        romainData.checkState = {};
+                    }
                     localStorage.setItem('romain_hours_data_v6', JSON.stringify(romainData));
                 }
                 if (resS && resS.data && resS.data.data) {
