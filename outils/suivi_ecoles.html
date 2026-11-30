@@ -24,6 +24,7 @@
             --fond: #F4F6F9;
             --blanc: #FFFFFF;
             --bleu-chantenay: #0284C7;
+            --bleu-chantenay-hover: #0369A1;
             --bleu-clair: #E0F2FE;
             --bleu-border: #BAE6FD;
             --vert: #15803D;
@@ -299,6 +300,15 @@
             background: #333333;
         }
 
+        .btn-bleu {
+            background: var(--bleu-chantenay);
+            color: var(--blanc);
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+        }
+        .btn-bleu:hover {
+            background: var(--bleu-chantenay-hover);
+        }
+
         .btn-green {
             background: var(--vert);
             color: var(--blanc);
@@ -310,6 +320,20 @@
             padding: 6px 12px;
             font-size: 0.78rem;
             border-radius: 6px;
+        }
+
+        .btn-xs {
+            padding: 4px 8px;
+            font-size: 0.72rem;
+            border-radius: 5px;
+            gap: 4px;
+        }
+
+        .btn-muted {
+            opacity: 0.42;
+        }
+        .btn-muted:hover {
+            opacity: 0.78;
         }
 
         /* ===== CARTES ÉCOLES (FILTRE MACRO VISUEL) ===== */
@@ -608,6 +632,18 @@
         .box-total .invoice-box-sub {
             border-top-color: rgba(255,255,255,0.15);
             color: #D1D5DB;
+        }
+
+        .invoice-box-print-row {
+            margin-top: 6px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .invoice-box-print-row .btn {
+            width: 100%;
+            font-size: 0.75rem;
+            padding: 6px 10px;
         }
 
         /* ===== PANNEAU LISTE & GRILLE DES SÉANCES ===== */
@@ -1038,7 +1074,20 @@
         @media print {
             @page {
                 size: A4 portrait;
-                margin: 12mm;
+                margin: 12mm 12mm 16mm 12mm;
+                @bottom-left {
+                    content: "Dojo Dornois • RNA W583001220 • SIRET 451 928 410 00013 • TVA non applicable (art. 293B CGI)";
+                    font-family: 'Roboto', sans-serif;
+                    font-size: 7pt;
+                    color: #64748B;
+                }
+                @bottom-right {
+                    content: "Page " counter(page) " / " counter(pages);
+                    font-family: 'Fredoka', sans-serif;
+                    font-weight: 600;
+                    font-size: 8pt;
+                    color: #C41E3A;
+                }
             }
             html, body {
                 background: #FFFFFF !important;
@@ -1245,9 +1294,6 @@
                             <input type="number" id="input-taux-romain" value="30" min="1" step="0.5" onchange="updateTauxHoraire(this.value)">
                             <span>€ / h</span>
                         </div>
-                        <button class="btn btn-noir btn-sm" onclick="imprimerRecapMensuelFacture(activeBillingMonth)" id="btn-imprimer-recap-mois" title="Imprimer la feuille récapitulative A4 à joindre à la facture de Romain">
-                            🖨️ Récap Mensuel (Facture Romain)
-                        </button>
                         <button class="btn btn-green btn-sm" onclick="validerToutLeMoisActif()" id="btn-valider-mois">
                             ✅ Tout valider ce mois
                         </button>
@@ -1259,7 +1305,7 @@
                     <div class="month-pills-bar" id="monthPillsBar"></div>
                 </div>
 
-                <!-- 3 Cartes de facturation : Dornes | Chantenay-Saint-Imbert | Total Romain -->
+                <!-- 3 Cartes de facturation avec boutons d'impression individuels : Dornes | Chantenay | Global -->
                 <div class="billing-cards-row" id="monthlyBillingCards"></div>
             </div>
 
@@ -1351,7 +1397,7 @@
                             📊 Récapitulatif Mensuel des Factures Scolaires de Romain (Dornes vs Chantenay-Saint-Imbert)
                         </h3>
                         <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: var(--gris-moyen);">
-                            Ventilation automatique par mois et par école selon vos pointages (Tarif : <strong class="label-taux-romain">30 €</strong>/h — séances reportées exclues) • Cliquez sur <strong>🖨️ Récap A4</strong> pour imprimer le justificatif à joindre à la facture
+                            Ventilation automatique par mois et par école selon vos pointages (Tarif : <strong class="label-taux-romain">30 €</strong>/h — séances reportées exclues) • Imprimez au choix <strong>Dornes seul</strong>, <strong>Chantenay seul</strong> ou <strong>les deux</strong>
                         </p>
                     </div>
                 </div>
@@ -1364,8 +1410,8 @@
                                 <th>Facture Romain — Dornes</th>
                                 <th>Chantenay-St-Imbert (Validé / Prévu)</th>
                                 <th>Facture Romain — Chantenay</th>
-                                <th>Total Mensuel Validé à Facturer</th>
-                                <th style="width: 140px; text-align: right;">Justificatif Facture</th>
+                                <th>Total Mensuel Validé</th>
+                                <th style="width: 245px; text-align: right;">Justificatifs Facture (A4)</th>
                             </tr>
                         </thead>
                         <tbody id="romain-monthly-summary-tbody"></tbody>
@@ -1908,13 +1954,6 @@
             pillsBar.innerHTML = pillsHtml;
 
             const labelPeriode = formatMonthLabel(activeBillingMonth);
-            const btnPrintRecap = document.getElementById('btn-imprimer-recap-mois');
-            if (btnPrintRecap) {
-                btnPrintRecap.textContent = activeBillingMonth === 'ALL'
-                    ? '🖨️ Récap Saison (Facture Romain)'
-                    : `🖨️ Récap ${labelPeriode} (Facture)`;
-            }
-
             const taux = parseFloat(scolaireDB.tauxHoraireRomain) || 30;
             const listMonth = activeBillingMonth === 'ALL'
                 ? scolaireDB.interventions
@@ -1928,6 +1967,7 @@
                 const hDone = subActives.filter(i => i.statut === 'Validé').reduce((a, b) => a + (parseFloat(b.heures) || 0), 0);
                 const sDone = subActives.filter(i => i.statut === 'Validé').length;
                 return {
+                    totalLignes: subAll.length,
                     seancesTotal: subActives.length,
                     seancesDone: sDone,
                     seancesReportees,
@@ -1963,6 +2003,11 @@
                         <span>${dornes.seancesDone} / ${dornes.seancesTotal} séances validées${dornes.seancesReportees > 0 ? ` • <strong>${dornes.seancesReportees} rep.</strong>` : ''}</span>
                         <span>Si 100% validé : <strong>${dornes.facturePrev.toFixed(2)} €</strong></span>
                     </div>
+                    <div class="invoice-box-print-row">
+                        <button class="btn ${dornes.totalLignes === 0 ? 'btn-muted' : ''}" onclick="imprimerRecapMensuelFacture('${activeBillingMonth}', 'Dornes')" title="Imprimer le justificatif A4 uniquement pour l'école de Dornes">
+                            🖨️ Récap Dornes (${labelPeriode})
+                        </button>
+                    </div>
                 </div>
 
                 <!-- FACTURE ROMAIN : CHANTENAY-SAINT-IMBERT -->
@@ -1979,6 +2024,11 @@
                         <span>${chantenay.seancesDone} / ${chantenay.seancesTotal} séances validées${chantenay.seancesReportees > 0 ? ` • <strong>${chantenay.seancesReportees} rep.</strong>` : ''}</span>
                         <span>Si 100% validé : <strong>${chantenay.facturePrev.toFixed(2)} €</strong></span>
                     </div>
+                    <div class="invoice-box-print-row">
+                        <button class="btn btn-bleu ${chantenay.totalLignes === 0 ? 'btn-muted' : ''}" onclick="imprimerRecapMensuelFacture('${activeBillingMonth}', 'Chantenay-Saint-Imbert')" title="Imprimer le justificatif A4 uniquement pour l'école de Chantenay-Saint-Imbert">
+                            🖨️ Récap Chantenay (${labelPeriode})
+                        </button>
+                    </div>
                 </div>
 
                 <!-- TOTAL CUMULÉ ROMAIN SUR LE MOIS -->
@@ -1994,6 +2044,11 @@
                     <div class="invoice-box-sub">
                         <span>Base : ${taux.toFixed(2)} € / h${totalReportees > 0 ? ` • ${totalReportees} report(s)` : ''}</span>
                         <span>Prévisionnel complet : <strong style="color:#FFF;">${totalFacturePrev.toFixed(2)} €</strong></span>
+                    </div>
+                    <div class="invoice-box-print-row">
+                        <button class="btn btn-dark" onclick="imprimerRecapMensuelFacture('${activeBillingMonth}', '')" title="Imprimer le justificatif A4 regroupant Dornes et Chantenay-Saint-Imbert">
+                            🖨️ Récap Global — Les 2 écoles (${labelPeriode})
+                        </button>
                     </div>
                 </div>
             `;
@@ -2318,7 +2373,11 @@
             let grandChantH = 0, grandChantPrevH = 0;
 
             sumTbody.innerHTML = months.map(m => {
-                const sub = scolaireDB.interventions.filter(i => (i.date || '').startsWith(m) && !isStatutReporte(i.statut));
+                const allMonth = scolaireDB.interventions.filter(i => (i.date || '').startsWith(m));
+                const dCountAll = allMonth.filter(i => (i.ecole || '').toLowerCase().includes('dornes')).length;
+                const cCountAll = allMonth.filter(i => (i.ecole || '').toLowerCase().includes('chantenay')).length;
+
+                const sub = allMonth.filter(i => !isStatutReporte(i.statut));
                 const dSub = sub.filter(i => (i.ecole || '').toLowerCase().includes('dornes'));
                 const cSub = sub.filter(i => (i.ecole || '').toLowerCase().includes('chantenay'));
 
@@ -2343,10 +2402,18 @@
                         <td>${cDoneH}h validées <span style="color:var(--gris-moyen);">/ ${cPrevH}h prévues</span></td>
                         <td><strong style="color:var(--bleu-chantenay);">${cEur.toFixed(2)} €</strong> <span style="font-size:0.76rem; color:var(--gris-moyen);">(prév. ${(cPrevH*taux).toFixed(0)}€)</span></td>
                         <td style="background:#F0FDF4; font-weight:700; color:var(--vert); font-size:0.95rem;">${totEur.toFixed(2)} €</td>
-                        <td style="text-align:right;">
-                            <button class="btn btn-noir btn-sm" onclick="imprimerRecapMensuelFacture('${m}')" title="Imprimer le récapitulatif A4 de ${formatMonthLabel(m)} à joindre à la facture de Romain">
-                                🖨️ Récap A4
-                            </button>
+                        <td style="text-align:right; white-space:nowrap;">
+                            <div style="display:inline-flex; gap:5px; justify-content:flex-end;">
+                                <button class="btn btn-xs ${dCountAll === 0 ? 'btn-muted' : ''}" onclick="imprimerRecapMensuelFacture('${m}', 'Dornes')" title="Imprimer le récapitulatif A4 de Dornes uniquement (${formatMonthLabel(m)})">
+                                    🖨️ Dornes
+                                </button>
+                                <button class="btn btn-bleu btn-xs ${cCountAll === 0 ? 'btn-muted' : ''}" onclick="imprimerRecapMensuelFacture('${m}', 'Chantenay-Saint-Imbert')" title="Imprimer le récapitulatif A4 de Chantenay-Saint-Imbert uniquement (${formatMonthLabel(m)})">
+                                    🖨️ Chantenay
+                                </button>
+                                <button class="btn btn-noir btn-xs" onclick="imprimerRecapMensuelFacture('${m}', '')" title="Imprimer le récapitulatif A4 complet des 2 écoles (${formatMonthLabel(m)})">
+                                    🖨️ Tout
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 `;
@@ -2358,10 +2425,18 @@
                     <td style="background:var(--noir-doux); color:var(--blanc);">${grandChantH}h / ${grandChantPrevH}h</td>
                     <td style="background:var(--noir-doux); color:#7DD3FC;">${(grandChantH * taux).toFixed(2)} € (prév. ${(grandChantPrevH * taux).toFixed(2)} €)</td>
                     <td style="background:var(--noir-doux); color:#2ECC71; font-size:1.05rem;">${((grandDornesH + grandChantH) * taux).toFixed(2)} €</td>
-                    <td style="background:var(--noir-doux); text-align:right;">
-                        <button class="btn btn-sm" onclick="imprimerRecapMensuelFacture('ALL')" title="Imprimer le récapitulatif annuel complet">
-                            🖨️ Saison A4
-                        </button>
+                    <td style="background:var(--noir-doux); text-align:right; white-space:nowrap;">
+                        <div style="display:inline-flex; gap:5px; justify-content:flex-end;">
+                            <button class="btn btn-xs" onclick="imprimerRecapMensuelFacture('ALL', 'Dornes')" title="Récap annuel Dornes seul">
+                                🖨️ Dornes
+                            </button>
+                            <button class="btn btn-bleu btn-xs" onclick="imprimerRecapMensuelFacture('ALL', 'Chantenay-Saint-Imbert')" title="Récap annuel Chantenay seul">
+                                🖨️ Chantenay
+                            </button>
+                            <button class="btn btn-dark btn-xs" onclick="imprimerRecapMensuelFacture('ALL', '')" title="Récap annuel complet (2 écoles)">
+                                🖨️ Tout
+                            </button>
+                        </div>
                     </td>
                 </tr>
             `;
@@ -2655,7 +2730,7 @@
 
         /* ==========================================================================
            IMPRESSION OFFICIELLE A4 :
-           1) RÉCAP MENSUEL JUSTIFICATIF POUR LA FACTURE DE ROMAIN
+           1) RÉCAP MENSUEL JUSTIFICATIF (DORNES SEUL, CHANTENAY SEUL OU LES DEUX)
            2) BILAN DE LA SÉLECTION FILTRÉE
            ========================================================================== */
         function buildPrintHeaderHTML(refCode, dateEdition) {
@@ -2669,7 +2744,7 @@
                             <div style="font-family: 'Fredoka', sans-serif; font-size: 16pt; font-weight: 700; color: #C41E3A; line-height: 1.1;">DOJO DORNOIS</div>
                             <div style="font-size: 8pt; color: #475569; line-height: 1.35; margin-top: 2px;">
                                 11 Rue d'Ettringen, 58390 DORNES • contact@dojodornois.fr<br>
-                                SIRET : 451 928 410 00013 • RNA : W583001220 • FFJDA n° CE 08.58.067.0
+                                SIRET : 451 928 410 00013 • RNA : W583001220 • FFJDA n° CE 08.58.067.0 • Agrément J&S n° 58.S.471
                             </div>
                         </div>
                     </div>
@@ -2682,25 +2757,41 @@
             `;
         }
 
-        function imprimerRecapMensuelFacture(monthKey) {
-            const isAll = (!monthKey || monthKey === 'ALL');
+        function imprimerRecapMensuelFacture(monthKey, schoolFilter = '') {
+            const isAllMonths = (!monthKey || monthKey === 'ALL');
+            const isSingleSchool = Boolean(schoolFilter && schoolFilter.trim() !== '');
             const labelPeriode = formatMonthLabel(monthKey);
             const taux = parseFloat(scolaireDB.tauxHoraireRomain) || 30;
             const dateEd = new Date().toLocaleDateString('fr-FR');
-            const refCode = isAll
-                ? 'DD-ECO-SAISON-RF'
-                : `DD-ECO-${monthKey.replace('-', '')}-RF`;
 
+            // Filtrage par mois et par école (si demandée)
             const list = scolaireDB.interventions
-                .filter(i => isAll || (i.date || '').startsWith(monthKey))
+                .filter(i => {
+                    const matchMonth = isAllMonths || (i.date || '').startsWith(monthKey);
+                    if (!matchMonth) return false;
+                    if (!isSingleSchool) return true;
+                    return (i.ecole || '').toLowerCase() === schoolFilter.toLowerCase();
+                })
                 .sort((a, b) => new Date(a.date) - new Date(b.date));
 
             if (list.length === 0) {
-                showToast(`Aucune séance enregistrée sur ${labelPeriode}.`, true);
+                const cibleTxt = isSingleSchool ? `l'école de ${schoolFilter}` : 'les écoles';
+                showToast(`Aucune séance enregistrée pour ${cibleTxt} sur ${labelPeriode}.`, true);
                 return;
             }
 
-            // Calculs globaux
+            // Code référence comptable distinct selon l'école
+            let schoolCode = '';
+            if (isSingleSchool) {
+                const low = schoolFilter.toLowerCase();
+                if (low.includes('dornes')) schoolCode = '-DOR';
+                else if (low.includes('chantenay')) schoolCode = '-CHA';
+                else schoolCode = '-' + schoolFilter.substring(0, 3).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            }
+            const periodeCode = isAllMonths ? 'SAISON' : monthKey.replace('-', '');
+            const refCode = `DD-ECO-${periodeCode}${schoolCode}-RF`;
+
+            // Calculs globaux du périmètre imprimé
             const actives = list.filter(i => !isStatutReporte(i.statut));
             const reportees = list.filter(i => isStatutReporte(i.statut));
             const validees = actives.filter(i => i.statut === 'Validé');
@@ -2709,27 +2800,70 @@
             const heuresValidees = validees.reduce((s, i) => s + (parseFloat(i.heures) || 0), 0);
             const montantTotalFacturable = heuresValidees * taux;
 
-            // Ventilation dynamique par école
-            const schoolNames = [...new Set(list.map(i => i.ecole || 'Autre'))];
-            const schoolRowsHtml = schoolNames.map(ec => {
-                const subAll = list.filter(i => (i.ecole || 'Autre') === ec);
-                const subVal = subAll.filter(i => i.statut === 'Validé');
-                const subRep = subAll.filter(i => isStatutReporte(i.statut));
-                const subPrev = subAll.filter(i => !isStatutReporte(i.statut) && i.statut !== 'Validé');
-                const hVal = subVal.reduce((s, i) => s + (parseFloat(i.heures) || 0), 0);
-                const eurVal = hVal * taux;
+            // Titres et sous-titres adaptés
+            const titrePrincipal = isSingleSchool
+                ? `Justificatif Interventions Scolaires - École de ${schoolFilter} - ${labelPeriode}`
+                : `Justificatif Mensuel des Interventions Scolaires (Toutes Écoles) - ${labelPeriode}`;
 
-                return `
-                    <tr>
-                        <td><strong>🏫 École de ${escapeHtml(ec)}</strong></td>
-                        <td style="text-align: center;"><strong>${subVal.length}</strong>${subPrev.length > 0 ? ` <span style="color:#B45309;">(+${subPrev.length} prév.)</span>` : ''}</td>
-                        <td style="text-align: center; color: #64748B;">${subRep.length}</td>
-                        <td style="text-align: center; font-weight: 700;">${formatHeures(hVal)}</td>
-                        <td style="text-align: right; color: #475569;">${formatEuro(taux)} / h</td>
-                        <td style="text-align: right; font-weight: 700; color: #C41E3A;">${formatEuro(eurVal)}</td>
-                    </tr>
-                `;
-            }).join('');
+            let sousTitre = "Pièce récapitulative des séances réalisées à annexer à la facture hors forfait (Article 5 Convention)";
+            if (isSingleSchool && schoolFilter.toLowerCase().includes('dornes')) {
+                sousTitre = "Dispositif TER École de Dornes (Dir. Mme Guipon) • Justificatif à annexer à la facture hors forfait (Article 5 Convention)";
+            } else if (isSingleSchool && schoolFilter.toLowerCase().includes('chantenay')) {
+                sousTitre = "École de Chantenay-Saint-Imbert (Coord. Mme Cristo) • Justificatif à annexer à la facture hors forfait (Article 5 Convention)";
+            }
+
+            // Tableau 1 : par Classe si 1 seule école, par Établissement si global
+            let section1Title = '';
+            let section1ColHead = '';
+            let summaryRowsHtml = '';
+
+            if (isSingleSchool) {
+                section1Title = `1. Synthèse de Facturation par Classe (École de ${escapeHtml(schoolFilter)})`;
+                section1ColHead = 'Classe / Enseignant(e)';
+                const classesList = [...new Set(list.map(i => i.classe || 'Classe'))];
+                summaryRowsHtml = classesList.map(cl => {
+                    const subAll = list.filter(i => (i.classe || 'Classe') === cl);
+                    const subVal = subAll.filter(i => i.statut === 'Validé');
+                    const subRep = subAll.filter(i => isStatutReporte(i.statut));
+                    const subPrev = subAll.filter(i => !isStatutReporte(i.statut) && i.statut !== 'Validé');
+                    const hVal = subVal.reduce((s, i) => s + (parseFloat(i.heures) || 0), 0);
+                    const eurVal = hVal * taux;
+
+                    return `
+                        <tr>
+                            <td><strong>🎓 ${escapeHtml(cl)}</strong></td>
+                            <td style="text-align: center;"><strong>${subVal.length}</strong>${subPrev.length > 0 ? ` <span style="color:#B45309;">(+${subPrev.length} prév.)</span>` : ''}</td>
+                            <td style="text-align: center; color: #64748B;">${subRep.length}</td>
+                            <td style="text-align: center; font-weight: 700;">${formatHeures(hVal)}</td>
+                            <td style="text-align: right; color: #475569;">${formatEuro(taux)} / h</td>
+                            <td style="text-align: right; font-weight: 700; color: #C41E3A;">${formatEuro(eurVal)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } else {
+                section1Title = '1. Synthèse de Facturation par Établissement';
+                section1ColHead = 'Établissement Scolaire';
+                const schoolNames = [...new Set(list.map(i => i.ecole || 'Autre'))];
+                summaryRowsHtml = schoolNames.map(ec => {
+                    const subAll = list.filter(i => (i.ecole || 'Autre') === ec);
+                    const subVal = subAll.filter(i => i.statut === 'Validé');
+                    const subRep = subAll.filter(i => isStatutReporte(i.statut));
+                    const subPrev = subAll.filter(i => !isStatutReporte(i.statut) && i.statut !== 'Validé');
+                    const hVal = subVal.reduce((s, i) => s + (parseFloat(i.heures) || 0), 0);
+                    const eurVal = hVal * taux;
+
+                    return `
+                        <tr>
+                            <td><strong>🏫 École de ${escapeHtml(ec)}</strong></td>
+                            <td style="text-align: center;"><strong>${subVal.length}</strong>${subPrev.length > 0 ? ` <span style="color:#B45309;">(+${subPrev.length} prév.)</span>` : ''}</td>
+                            <td style="text-align: center; color: #64748B;">${subRep.length}</td>
+                            <td style="text-align: center; font-weight: 700;">${formatHeures(hVal)}</td>
+                            <td style="text-align: right; color: #475569;">${formatEuro(taux)} / h</td>
+                            <td style="text-align: right; font-weight: 700; color: #C41E3A;">${formatEuro(eurVal)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
 
             // Lignes chronologiques détaillées
             const detailRowsHtml = list.map(i => {
@@ -2746,7 +2880,7 @@
                 return `
                     <tr style="${isRep ? 'color:#64748B; background:#F8FAFC;' : ''}">
                         <td><strong>${formatDateFr(i.date)}</strong></td>
-                        <td>${escapeHtml(i.ecole)}</td>
+                        ${isSingleSchool ? '' : `<td>${escapeHtml(i.ecole)}</td>`}
                         <td>${escapeHtml(i.classe)}</td>
                         <td style="text-align:center; ${isRep ? 'text-decoration:line-through;' : 'font-weight:700;'}">${formatHeures(h)}</td>
                         <td style="text-align:right; font-weight:${isVal ? '700' : '400'}; color:${isVal ? '#15803D' : '#64748B'};">${montant}</td>
@@ -2757,24 +2891,28 @@
             }).join('');
 
             const sigPres = localStorage.getItem('club_signature') || localStorage.getItem('club_tampon_signature') || '';
+            const totalLabel = isSingleSchool
+                ? `TOTAL NET ÉCOLE DE ${schoolFilter.toUpperCase()} (${labelPeriode.toUpperCase()})`
+                : `TOTAL NET INTERVENTIONS SCOLAIRES (${labelPeriode.toUpperCase()})`;
 
             const sheet = document.getElementById('print-sheet');
             sheet.innerHTML = `
                 ${buildPrintHeaderHTML(refCode, dateEd)}
 
                 <div class="print-title-banner">
-                    <h1 style="font-family: 'Fredoka', sans-serif; font-size: 13pt; color: #C41E3A; margin: 0; text-transform: uppercase;">
-                        Justificatif Mensuel des Interventions Scolaires — ${escapeHtml(labelPeriode)}
+                    <h1 style="font-family: 'Fredoka', sans-serif; font-size: 12.5pt; color: #C41E3A; margin: 0; text-transform: uppercase;">
+                        ${escapeHtml(titrePrincipal)}
                     </h1>
                     <div style="font-size: 8.2pt; color: #475569; margin-top: 2px;">
-                        Pièce récapitulative des séances réalisées à annexer à la facture mensuelle hors forfait (TER / Écoles — Article 5 Convention)
+                        ${escapeHtml(sousTitre)}
                     </div>
                 </div>
 
                 <div class="print-kpi-bar">
                     <div>
-                        <div style="font-size: 7pt; text-transform: uppercase; color: #64748B; font-weight: 700;">Période concernée</div>
-                        <strong style="font-family: 'Fredoka', sans-serif; font-size: 10pt;">${escapeHtml(labelPeriode)}</strong>
+                        <div style="font-size: 7pt; text-transform: uppercase; color: #64748B; font-weight: 700;">Périmètre / Période</div>
+                        <strong style="font-family: 'Fredoka', sans-serif; font-size: 9.5pt;">${isSingleSchool ? 'École de ' + escapeHtml(schoolFilter) : 'Toutes les écoles'}</strong>
+                        <div style="font-size: 7.5pt; color: #475569;">${escapeHtml(labelPeriode)}</div>
                     </div>
                     <div>
                         <div style="font-size: 7pt; text-transform: uppercase; color: #15803D; font-weight: 700;">Séances Validées</div>
@@ -2794,23 +2932,23 @@
                 </div>
 
                 <div style="font-family: 'Fredoka', sans-serif; font-size: 9.5pt; font-weight: 700; color: #1A1A1A; margin-bottom: 5px; text-transform: uppercase;">
-                    1. Synthèse de Facturation par Établissement
+                    ${section1Title}
                 </div>
                 <table class="print-schools-summary">
                     <thead>
                         <tr>
-                            <th>Établissement Scolaire</th>
+                            <th>${section1ColHead}</th>
                             <th style="text-align: center; width: 15%;">Séances Validées</th>
-                            <th style="text-align: center; width: 12%;">Reports</th>
+                            <th style="text-align: center; width: 11%;">Reports</th>
                             <th style="text-align: center; width: 14%;">Volume Horaire</th>
                             <th style="text-align: right; width: 14%;">Tarif Horaire</th>
                             <th style="text-align: right; width: 17%;">Montant Facturable</th>
                         </tr>
                     </thead>
                     <tbody>
-                        ${schoolRowsHtml}
-                        <tr style="background: #FFF1F2; border-top: 2px solid #C41E3A; font-weight: 700; font-size: 9.5pt;">
-                            <td colspan="3" style="color: #C41E3A;">TOTAL NET INTERVENTIONS SCOLAIRES (${escapeHtml(labelPeriode.toUpperCase())})</td>
+                        ${summaryRowsHtml}
+                        <tr style="background: #FFF1F2; border-top: 2px solid #C41E3A; font-weight: 700; font-size: 9.2pt;">
+                            <td colspan="3" style="color: #C41E3A;">${escapeHtml(totalLabel)}</td>
                             <td style="text-align: center; color: #1A1A1A;">${formatHeures(heuresValidees)}</td>
                             <td style="text-align: right; color: #475569;">${formatEuro(taux)} / h</td>
                             <td style="text-align: right; color: #C41E3A; font-size: 10.5pt;">${formatEuro(montantTotalFacturable)}</td>
@@ -2819,17 +2957,17 @@
                 </table>
 
                 <div style="font-family: 'Fredoka', sans-serif; font-size: 9.5pt; font-weight: 700; color: #1A1A1A; margin-bottom: 5px; text-transform: uppercase;">
-                    2. Détail Chronologique des Séances du Mois (${list.length} ligne(s))
+                    2. Détail Chronologique des Séances (${list.length} ligne(s))
                 </div>
                 <table class="print-table">
                     <thead>
                         <tr>
                             <th style="width: 14%;">Date</th>
-                            <th style="width: 16%;">École</th>
-                            <th style="width: 19%;">Classe</th>
+                            ${isSingleSchool ? '' : '<th style="width: 16%;">École</th>'}
+                            <th style="width: ${isSingleSchool ? '24%' : '19%'};">Classe</th>
                             <th style="width: 8%; text-align: center;">Durée</th>
                             <th style="width: 14%; text-align: right;">Montant</th>
-                            <th style="width: 13%;">Statut</th>
+                            <th style="width: 14%;">Statut</th>
                             <th>Observations / Créneau</th>
                         </tr>
                     </thead>
@@ -2861,7 +2999,7 @@
                 </div>
 
                 <div class="print-footer-note">
-                    Dojo Dornois (RNA W583001220 • SIRET 451 928 410 00013) • Pièce justificative interventions scolaires hors forfait club — SIREN Romain Flammang : 932 343 395
+                    Dojo Dornois (RNA W583001220 • SIRET 451 928 410 00013) • Pièce justificative interventions scolaires hors forfait club • SIREN Romain Flammang : 932 343 395
                 </div>
             `;
 
@@ -2873,7 +3011,7 @@
             const taux = parseFloat(scolaireDB.tauxHoraireRomain) || 30;
             const ecole = document.getElementById('filter-ecole').value || 'Toutes les écoles (Dornes & Chantenay)';
             const mois = document.getElementById('filter-mois').value;
-            const perimetre = `${ecole}${mois ? ' — ' + formatMonthLabel(mois) : ''}`;
+            const perimetre = `${ecole}${mois ? ' - ' + formatMonthLabel(mois) : ''}`;
             const dateEd = new Date().toLocaleDateString('fr-FR');
 
             const actives = list.filter(i => !isStatutReporte(i.statut));
@@ -2944,7 +3082,7 @@
                 </table>
 
                 <div class="print-footer-note">
-                    Dojo Dornois • État filtré des interventions scolaires — Édité le ${dateEd}
+                    Dojo Dornois • État filtré des interventions scolaires • Édité le ${dateEd}
                 </div>
             `;
 
