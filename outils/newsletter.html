@@ -423,7 +423,7 @@
 
                 <!-- PIED DE L'ÉDITEUR : AIDE & COMPTEUR -->
                 <div class="bg-slate-50 border-t border-slate-200 px-4 py-1.5 flex items-center justify-between text-[11px] text-slate-500 shrink-0">
-                    <span>💡 <strong>Astuce :</strong> Les hexagones latéraux sont encodés en caractères HTML natifs : ils restent 100 % visibles à la réception du mail.</span>
+                    <span>💡 <strong>Astuce :</strong> Le grand fond hexagonal PNG et les hexagones latéraux sont 100 % conservés à l'envoi dans Gmail.</span>
                     <button onclick="reinitialiserGabaritActuel()" class="text-rose-600 hover:underline font-semibold">Réinitialiser le gabarit</button>
                 </div>
             </div>
@@ -455,7 +455,7 @@
                     <div class="bg-[#1A1A1A] text-white px-4 py-2.5 flex justify-between items-center">
                         <div class="flex items-center gap-2 text-xs text-slate-300">
                             <i class="fa-solid fa-shield-check text-emerald-400"></i>
-                            <span id="preview-window-title">Écrin Rouge Signature + Hexagones HTML natifs (Conservés à l'envoi)</span>
+                            <span id="preview-window-title">Écrin Rouge Signature + Pavage Hexagonal PNG & Latéral (Conservés à l'envoi)</span>
                         </div>
                         <div class="flex gap-1.5">
                             <div class="w-2.5 h-2.5 rounded-full bg-rose-500"></div>
@@ -594,9 +594,12 @@
             newsletter: ''
         };
 
-        // Motif hexagonal SVG complémentaire pour l'aperçu local
-        const HEX_PATTERN_WHITE_URI = "url('data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2256%22%20height=%2298%22%20viewBox=%220%200%2056%2098%22%3E%3Cpath%20d=%22M28%2066L0%2050L0%2016L28%200L56%2016L56%2050L28%2066ZM28%2098L0%2082L0%2066L28%2082L56%2066L56%2082L28%2098Z%22%20fill=%22none%22%20stroke=%22%23FFFFFF%22%20stroke-opacity=%220.11%22%20stroke-width=%221.3%22/%3E%3C/svg%3E')";
-        const HEX_PATTERN_RED_URI = "url('data:image/svg+xml;utf8,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2256%22%20height=%2298%22%20viewBox=%220%200%2056%2098%22%3E%3Cpath%20d=%22M28%2066L0%2050L0%2016L28%200L56%2016L56%2050L28%2066ZM28%2098L0%2082L0%2066L28%2082L56%2066L56%2082L28%2098Z%22%20fill=%22none%22%20stroke=%22%23C41E3A%22%20stroke-opacity=%220.11%22%20stroke-width=%221.3%22/%3E%3C/svg%3E')";
+        // Tuiles PNG officielles hébergées sur dojodornois.fr (100 % compatibles Gmail à l'envoi)
+        const HEX_TILE_WHITE_URL = "https://dojodornois.fr/public/10057/upload/files/base-de-donnees/motif-hexagones-blanc.png";
+        const HEX_TILE_RED_URL = "https://dojodornois.fr/public/10057/upload/files/base-de-donnees/motif-hexagones-rouge.png";
+
+        const HEX_PATTERN_WHITE_URI = `url('${HEX_TILE_WHITE_URL}')`;
+        const HEX_PATTERN_RED_URI = `url('${HEX_TILE_RED_URL}')`;
 
         const editor = document.getElementById('editor');
         const sourceEditor = document.getElementById('source-editor');
@@ -852,7 +855,7 @@
 
                 badge.className = "px-2.5 py-0.5 bg-blue-100 text-blue-700 text-[10px] font-bold rounded-full uppercase";
                 badge.innerText = "Mode Courriel Gmail";
-                winTitle.innerText = "Écrin Rouge Signature + Hexagones HTML natifs (Conservés à l'envoi)";
+                winTitle.innerText = "Écrin Rouge Signature + Pavage Hexagonal PNG & Latéral (Conservés à l'envoi)";
 
                 if (!memoireContenu.mail) {
                     chargerGabaritMail('vierge_pro');
@@ -1481,7 +1484,7 @@
         }
 
         /* ========================================================================= */
-        /* COLONNES D'HEXAGONES NATIFS HTML (JAMAIS SUPPRIMÉES PAR GMAIL À L'ENVOI)  */
+        /* COLONNES D'HEXAGONES NATIFS HTML                                          */
         /* ========================================================================= */
         function buildEmailSafeHexWing(hexAccentColor) {
             if (isMobileDevice || decorLateralActuel === 'minimal') return '';
@@ -1523,10 +1526,11 @@
                 ? 'Actualités & Informations du Dojo Dornois'
                 : (document.getElementById('mail-subject-input')?.value || 'Communication officielle du Dojo Dornois');
 
-            // 1. CONFIGURATION DE L'ÉCRIN EXTÉRIEUR + COULEUR TON SUR TON DES HEXAGONES HTML
+            // 1. CONFIGURATION DE L'ÉCRIN EXTÉRIEUR + TUILES PNG D'ARRIÈRE-PLAN GMAIL SAFE
             let outerHexColor = '#B31B34';
             let outerBorderColor = '#8B1429';
             let hexCharColor = '#CF3A52'; // Ton sur ton lumineux sur le Rouge Signature Dojo
+            let outerBgTileUrl = HEX_TILE_WHITE_URL;
             let outerPatternStyle = `background-image: ${HEX_PATTERN_WHITE_URI}; background-repeat: repeat;`;
             let outerPadding = isMobileDevice ? '12px 6px' : '24px 6px';
 
@@ -1534,36 +1538,45 @@
                 outerHexColor = '#B31B34';
                 outerBorderColor = '#8B1429';
                 hexCharColor = '#D13B54';
+                outerBgTileUrl = HEX_TILE_WHITE_URL;
                 outerPatternStyle = `background-image: ${HEX_PATTERN_WHITE_URI}; background-repeat: repeat;`;
             } else if (decorLateralActuel === 'red_deep') {
                 outerHexColor = '#8B1429';
                 outerBorderColor = '#630D1C';
                 hexCharColor = '#AC263E';
+                outerBgTileUrl = HEX_TILE_WHITE_URL;
                 outerPatternStyle = `background-image: ${HEX_PATTERN_WHITE_URI}; background-repeat: repeat;`;
             } else if (decorLateralActuel === 'dark_dojo') {
                 outerHexColor = '#1A1A1A';
                 outerBorderColor = '#C41E3A';
                 hexCharColor = '#383838';
+                outerBgTileUrl = HEX_TILE_WHITE_URL;
                 outerPatternStyle = `background-image: ${HEX_PATTERN_WHITE_URI}; background-repeat: repeat;`;
             } else if (decorLateralActuel === 'rose_soft') {
                 outerHexColor = '#FDF2F4';
                 outerBorderColor = '#FBCFE8';
                 hexCharColor = '#F3C1CC';
+                outerBgTileUrl = HEX_TILE_RED_URL;
                 outerPatternStyle = `background-image: ${HEX_PATTERN_RED_URI}; background-repeat: repeat;`;
             } else if (decorLateralActuel === 'navy_dojo') {
                 outerHexColor = '#272757';
                 outerBorderColor = '#1B1B3A';
                 hexCharColor = '#434382';
+                outerBgTileUrl = HEX_TILE_WHITE_URL;
                 outerPatternStyle = `background-image: ${HEX_PATTERN_WHITE_URI}; background-repeat: repeat;`;
             } else if (decorLateralActuel === 'minimal') {
                 outerHexColor = '#F4F6F9';
                 outerBorderColor = '#E2E8F0';
                 hexCharColor = '#CBD5E1';
+                outerBgTileUrl = '';
                 outerPatternStyle = '';
                 outerPadding = '16px 8px';
             }
 
-            // 2. FEUILLE INTÉRIEURE AVEC BARRE ROUGE LATÉRALE GAUCHE (SANS LE BANDEAU SOUS LE PIED DE PAGE)
+            // Attribut HTML background="..." conservé nativement par Gmail et Outlook
+            const htmlBgAttribute = outerBgTileUrl ? `background="${outerBgTileUrl}"` : '';
+
+            // 2. FEUILLE INTÉRIEURE AVEC BARRE ROUGE LATÉRALE GAUCHE
             const innerPaperOpen = `
                 <table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#FFFFFF" style="background-color: #FFFFFF !important; border: 1px solid #E2E8F0 !important; border-left: 4px solid #C41E3A !important; border-radius: 6px;">
                     <tbody>
@@ -1579,7 +1592,7 @@
 
             const sideHexColumn = buildEmailSafeHexWing(hexCharColor);
 
-            // Structure en Table-Écrin 740px centrée avec colonnes d'hexagones HTML natives à gauche et à droite
+            // Structure en Table-Écrin 740px centrée avec pavage hexagonal PNG en arrière-plan + colonnes latérales
             return `
                 <div style="display:none;font-size:1px;color:#F4F6F9;line-height:1px;max-height:0px;max-width:0px;opacity:0;overflow:hidden;">${preHeader}</div>
                 <table width="100%" cellpadding="0" cellspacing="0" border="0" align="center" style="width: 100%; margin: 0 auto; background-color: transparent;">
@@ -1587,10 +1600,10 @@
                         <tr>
                             <td align="center" valign="top" style="padding: 6px 0;">
                                 <!-- TABLE ÉCRIN (CÔTÉS & FOND DU MAIL - 740PX MAX) -->
-                                <table width="100%" cellpadding="0" cellspacing="0" border="0" align="center" bgcolor="${outerHexColor}" style="max-width: 740px; width: 100%; margin: 0 auto; background-color: ${outerHexColor} !important; ${outerPatternStyle} border: 2px solid ${outerBorderColor}; border-radius: 14px;">
+                                <table width="100%" cellpadding="0" cellspacing="0" border="0" align="center" bgcolor="${outerHexColor}" ${htmlBgAttribute} style="max-width: 740px; width: 100%; margin: 0 auto; background-color: ${outerHexColor} !important; ${outerPatternStyle} border: 2px solid ${outerBorderColor}; border-radius: 14px;">
                                     <tbody>
                                         <tr>
-                                            <td align="center" valign="middle" bgcolor="${outerHexColor}" style="padding: ${outerPadding}; background-color: ${outerHexColor} !important; ${outerPatternStyle} border-radius: 12px;">
+                                            <td align="center" valign="middle" bgcolor="${outerHexColor}" ${htmlBgAttribute} style="padding: ${outerPadding}; background-color: ${outerHexColor} !important; ${outerPatternStyle} border-radius: 12px;">
                                                 <table width="100%" cellpadding="0" cellspacing="0" border="0" align="center" style="margin: 0 auto;">
                                                     <tbody>
                                                         <tr>
@@ -1707,7 +1720,7 @@
                         'text/plain': blobText
                     });
                     await navigator.clipboard.write([item]);
-                    showToast("✅ Design complet (avec hexagones natifs) copié pour Gmail !");
+                    showToast("✅ Design complet (fond hexagonal PNG + latéral) copié pour Gmail !");
                     if (isDarkPreview) appliquerSimulationSombre();
                     return;
                 }
