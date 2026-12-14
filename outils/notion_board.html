@@ -1482,9 +1482,27 @@
             }
         });
 
+        function safeSaveLocal(dataObj) {
+            try {
+                // Supprime l'ancienne sauvegarde en double pour libérer 50 % d'espace
+                localStorage.removeItem('dojo_notion_v2_last_backup');
+                localStorage.setItem('dojo_notion_v2', JSON.stringify(dataObj));
+                return true;
+            } catch (e) {
+                console.warn("Stockage local saturé, bascule sur Supabase uniquement :", e);
+                return false;
+            }
+        }
+
         async function loadData() {
             let localObj = null;
-            const saved = localStorage.getItem('dojo_notion_v2');
+            let saved = null;
+            try {
+                localStorage.removeItem('dojo_notion_v2_last_backup');
+                saved = localStorage.getItem('dojo_notion_v2');
+            } catch(e) {
+                console.warn("Accès au stockage local indisponible :", e);
+            }
             if (saved) {
                 try {
                     localObj = JSON.parse(saved);
@@ -1518,7 +1536,7 @@
                         }
                         notionData = cloudData;
                         ensureDataStructures();
-                        localStorage.setItem('dojo_notion_v2', JSON.stringify(notionData));
+                        safeSaveLocal(notionData);
                         finalizeInitialization();
                     }
                 } else if (localObj) {
@@ -1605,6 +1623,7 @@
 
         async function syncToSupabase(silent = false) {
             isSyncInProgress = true;
+            let localSaved = false;
             const badge = document.getElementById('sync-status-badge');
             if (badge) {
                 badge.innerHTML = '<i class="fa-solid fa-rotate fa-spin"></i> Enregistrement Cloud...';
@@ -1614,7 +1633,7 @@
             try {
                 if (!notionData._lastModifiedAt) notionData._lastModifiedAt = Date.now();
                 notionData._workspace_tasks_v2 = workspaceTasks;
-                localStorage.setItem('dojo_notion_v2', JSON.stringify(notionData));
+                localSaved = safeSaveLocal(notionData);
 
                 const { data: savedRows, error } = await sbClient
                     .from(SUPABASE_TABLE)
@@ -1635,10 +1654,15 @@
             } catch (err) {
                 console.error("Erreur Supabase:", err);
                 if (badge) {
-                    badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Sauvegardé sur PC (Cloud non joint)';
+                    badge.innerHTML = localSaved
+                        ? '<i class="fa-solid fa-triangle-exclamation"></i> Sauvegardé sur PC (Cloud non joint)'
+                        : '<i class="fa-solid fa-triangle-exclamation"></i> Erreur Cloud (Export JSON conseillé)';
                     badge.className = 'text-[11px] bg-rose-50 text-[#C41E3A] border border-rose-300 px-2 py-0.5 rounded-full font-bold';
                 }
-                if (!silent) showToast("⚠️ Sauvegardé sur ce PC, mais Supabase a renvoyé une erreur : " + (err.message || "Vérifiez la table notion_board"), "error");
+                if (!silent) {
+                    const prefix = localSaved ? "⚠️ Sauvegardé sur ce PC, mais Supabase a renvoyé une erreur : " : "⚠️ Erreur Supabase : ";
+                    showToast(prefix + (err.message || "Vérifiez la table notion_board"), "error");
+                }
             } finally {
                 isSyncInProgress = false;
             }
@@ -1647,9 +1671,7 @@
         function triggerAutoSave() {
             notionData._lastModifiedAt = Date.now();
             notionData._workspace_tasks_v2 = workspaceTasks;
-            localStorage.setItem('dojo_notion_v2', JSON.stringify(notionData));
-            // Sauvegarde de secours additionnelle horodatée
-            localStorage.setItem('dojo_notion_v2_last_backup', JSON.stringify(notionData));
+            safeSaveLocal(notionData);
             clearTimeout(syncTimeout);
             syncTimeout = setTimeout(() => syncToSupabase(true), 400);
         }
@@ -1679,7 +1701,7 @@
                     notionData = parsed;
                     notionData._lastModifiedAt = Date.now();
                     ensureDataStructures();
-                    localStorage.setItem('dojo_notion_v2', JSON.stringify(notionData));
+                    safeSaveLocal(notionData);
                     finalizeInitialization();
                     await syncToSupabase(false);
                     showToast("✅ Sauvegarde JSON restaurée et synchronisée sur Supabase !");
